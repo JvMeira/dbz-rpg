@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DBZ RPG • Sistema de Poder de Luta & Ficha d20</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Orbitron', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#070b14',
+            panel: '#0e1525',
+            panelLight: '#151f36',
+            kiOrange: '#f97316',
+            ssjGold: '#eab308',
+            kiCyan: '#38bdf8',
+            scouterGreen: '#10b981',
+            scouterRed: '#ef4444',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #070b14;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(249, 115, 22, 0.08) 0%, transparent 35%),
+        radial-gradient(circle at 85% 25%, rgba(56, 189, 248, 0.07) 0%, transparent 40%),
+        linear-gradient(to bottom, #070b14, #0a101f);
+      color: #f1f5f9;
+      min-height: 100vh;
+    }
+
+    /* Scouter grid subtle overlay */
+    .scouter-grid {
+      background-size: 28px 28px;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070b14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #f97316;
+    }
+
+    /* Aura Pulse Animations */
+    @keyframes auraGlow {
+      0%, 100% { box-shadow: 0 0 18px rgba(249, 115, 22, 0.25); }
+      50% { box-shadow: 0 0 32px rgba(234, 179, 8, 0.45); }
+    }
+    .aura-active {
+      animation: auraGlow 2.4s infinite ease-in-out;
+    }
+
+    @keyframes dicePop {
+      0% { transform: scale(0.92); opacity: 0.4; }
+      60% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .dice-pop {
+      animation: dicePop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body class="scouter-grid antialiased selection:bg-orange-500 selection:text-white pb-12">
+
+  <!-- Toast / Message Banner (No alert() used) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-[#070b14]/85 border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Emblem -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center shadow-lg shadow-orange-500/25 shrink-0">
+          <!-- Custom 4-Star Dragon Ball SVG -->
+          <svg class="w-7 h-7 text-red-700" viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="28" fill="url(#dbGrad)" stroke="#fef08a" stroke-width="2"/>
+            <ellipse cx="22" cy="18" rx="7" ry="4" transform="rotate(-25 22 18)" fill="rgba(255,255,255,0.55)"/>
+            <polygon points="32,16 34,21 39,21 35,24 36,29 32,26 28,29 29,24 25,21 30,21" fill="#dc2626"/>
+            <polygon points="22,29 23.5,33 27.5,33 24.5,35.5 25.5,39.5 22,37 18.5,39.5 19.5,35.5 16.5,33 20.5,33" fill="#dc2626"/>
+            <polygon points="42,29 43.5,33 47.5,33 44.5,35.5 45.5,39.5 42,37 38.5,39.5 39.5,35.5 36.5,33 40.5,33" fill="#dc2626"/>
+            <polygon points="32,40 33.5,44 37.5,44 34.5,46.5 35.5,50.5 32,48 28.5,50.5 29.5,46.5 26.5,44 30.5,44" fill="#dc2626"/>
+            <defs>
+              <radialGradient id="dbGrad" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#fde047"/>
+                <stop offset="55%" stop-color="#f97316"/>
+                <stop offset="100%" stop-color="#c2410c"/>
+              </radialGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-extrabold text-base sm:text-lg tracking-wider text-white">
+              DBZ <span class="text-orange-400">SCOUTER</span> RPG
+            </h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-orange-500/15 text-orange-300 border border-orange-500/30">
+              Sistema d20 • PdL
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">8 Atributos • Diferença de Poder de Luta • Gestão de Ki</p>
+        </div>
+      </div>
+
+      <!-- Sheet Actions -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <button onclick="openRulesModal()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-sky-300 border border-sky-500/30 transition flex items-center gap-1.5">
+          <span>📘</span> Regras do Sistema
+        </button>
+        <button onclick="exportSheetJSON()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          Exportar JSON
+        </button>
+        <label class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+          Importar JSON
+          <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importSheetJSON(event)" />
+        </label>
+        <button onclick="confirmResetSheet()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-950/70 hover:bg-rose-900/80 text-rose-300 border border-rose-800/60 transition">
+          Resetar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Dashboard Grid -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+
+    <!-- TOP ROW: Character Identity + Power Level (PdL) Scouter Engine -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Character Identity Card (5 cols) -->
+      <div class="lg:col-span-5 bg-[#0e1525] border border-slate-800/90 rounded-2xl p-5 shadow-xl flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-display uppercase tracking-widest text-orange-400 font-bold flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-orange-500 animate-pulse"></span>
+              Identificação do Guerreiro
+            </span>
+            <span id="save-indicator" class="text-[11px] text-emerald-400/90 font-medium">✓ Salvo automaticamente</span>
+          </div>
+
+          <div class="space-y-3">
+            <!-- Portrait + Name / Age / Height Row -->
+            <div class="flex flex-col sm:flex-row gap-3.5 items-start">
+              <!-- Character Portrait Box -->
+              <div class="w-full sm:w-28 shrink-0 flex flex-col items-center gap-1.5">
+                <div class="relative w-28 h-28 rounded-2xl bg-[#070b14] border-2 border-orange-500/40 overflow-hidden flex items-center justify-center group shadow-inner">
+                  <img id="char-portrait-img" src="" alt="Retrato do Guerreiro" class="w-full h-full object-cover hidden" onerror="handlePortraitError()" />
+                  <div id="char-portrait-placeholder" class="flex flex-col items-center justify-center text-center p-2 text-slate-500">
+                    <svg class="w-8 h-8 text-slate-600 mb-1" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
+                    </svg>
+                    <span class="text-[10px] leading-tight">Sem Imagem</span>
+                  </div>
+                  <!-- Hover Controls Overlay -->
+                  <div class="absolute inset-0 bg-black/75 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1.5 p-1.5">
+                    <label class="w-full text-center px-2 py-1 rounded-lg bg-orange-500 hover:bg-orange-400 text-slate-950 font-bold text-[10px] cursor-pointer transition">
+                      📁 Enviar Foto
+                      <input type="file" id="portrait-file-input" accept="image/*" class="hidden" onchange="handlePortraitUpload(event)" />
+                    </label>
+                    <button type="button" onclick="togglePortraitUrlInput()" class="w-full px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 font-semibold text-[10px] border border-slate-600 transition">
+                      🔗 Colar URL
+                    </button>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 w-28 justify-center">
+                  <label class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-300 cursor-pointer border border-slate-700" title="Carregar imagem do dispositivo">
+                    Foto
+                    <input type="file" accept="image/*" class="hidden" onchange="handlePortraitUpload(event)" />
+                  </label>
+                  <button type="button" onclick="togglePortraitUrlInput()" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-sky-300 border border-slate-700" title="Inserir link da imagem">
+                    URL
+                  </button>
+                  <button type="button" onclick="clearPortrait()" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-rose-950 text-[10px] text-slate-400 hover:text-rose-300 border border-slate-700" title="Remover imagem">
+                    ✕
+                  </button>
+                </div>
+              </div>
+
+              <!-- Name, Age & Height Fields -->
+              <div class="flex-1 w-full space-y-2.5">
+                <div>
+                  <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Nome do Guerreiro</label>
+                  <input id="char-name" type="text" placeholder="Ex.: Kakarotto / Cell / Guerreiro Z"
+                    class="w-full bg-[#070b14] border border-slate-700/80 focus:border-orange-500 focus:outline-none rounded-xl px-3.5 py-2 text-sm font-semibold text-white transition"
+                    oninput="updateField('name', this.value)" />
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Idade</label>
+                    <input id="char-age" type="text" placeholder="Ex.: 24 anos"
+                      class="w-full bg-[#070b14] border border-slate-700/80 focus:border-orange-500 focus:outline-none rounded-xl px-3 py-1.5 text-xs font-medium text-slate-100 transition"
+                      oninput="updateField('age', this.value)" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Altura</label>
+                    <input id="char-height" type="text" placeholder="Ex.: 1,85m / 2,13m"
+                      class="w-full bg-[#070b14] border border-slate-700/80 focus:border-orange-500 focus:outline-none rounded-xl px-3 py-1.5 text-xs font-medium text-slate-100 transition"
+                      oninput="updateField('height', this.value)" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Collapsible Image URL Input -->
+            <div id="portrait-url-box" class="hidden bg-[#070b14] border border-sky-500/40 rounded-xl p-2.5 flex items-center gap-2">
+              <input id="portrait-url-field" type="url" placeholder="Cole a URL da imagem (https://...)"
+                class="flex-1 bg-[#0e1525] border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white focus:border-sky-400 focus:outline-none" />
+              <button type="button" onclick="applyPortraitUrl()" class="px-3 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition">
+                Aplicar
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Raça / Origem</label>
+                <select id="char-race" onchange="updateField('race', this.value)"
+                  class="w-full bg-[#070b14] border border-slate-700/80 focus:border-orange-500 focus:outline-none rounded-xl px-3 py-2 text-sm text-slate-100">
+                  <option value="Saiyajin">Saiyajin (Zenkai)</option>
+                  <option value="Terráqueo">Terráqueo (Técnica & Foco)</option>
+                  <option value="Namekuseijin">Namekuseijin (Regeneração)</option>
+                  <option value="Meio-Saiyajin">Meio-Saiyajin (Potencial Oculto)</option>
+                  <option value="Androide">Androide (Energia Infinita)</option>
+                  <option value="Androide de Absorção">Androide de Absorção (Bio-Androide / Cell)</option>
+                  <option value="Raça Freeza">Raça Freeza (Mutação)</option>
+                  <option value="Majin">Majin (Corpo Maleável)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Estilo de Luta</label>
+                <input id="char-style" type="text" placeholder="Ex.: Células Z / Escola Tartaruga"
+                  class="w-full bg-[#070b14] border border-slate-700/80 focus:border-orange-500 focus:outline-none rounded-xl px-3 py-2 text-sm text-slate-100"
+                  oninput="updateField('style', this.value)" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Race Quick Passive Pill -->
+        <div id="race-passive-box" class="mt-4 p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-300 leading-relaxed">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Power Level (PdL) & Scouter Comparator Card (7 cols) -->
+      <div id="pdl-card" class="lg:col-span-7 bg-[#0e1525] border border-orange-500/30 rounded-2xl p-5 shadow-xl relative overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <span class="text-xs font-display uppercase tracking-widest text-amber-400 font-bold flex items-center gap-2">
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+            Medidor de Poder de Luta (PdL)
+          </span>
+          <span id="pdl-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+            Aura Normal (1.0x)
+          </span>
+        </div>
+
+        <!-- Base PdL, Ki State, Transformation Multiplier -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">PdL Base (Normal)</label>
+            <input id="pdl-base" type="number" min="1" step="100"
+              class="w-full bg-[#070b14] border border-slate-700 focus:border-amber-400 focus:outline-none rounded-xl px-3 py-2 font-display font-bold text-base text-amber-300"
+              oninput="updatePdLBase(this.value)" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Estado de Ki</label>
+            <select id="ki-state" onchange="updateKiState(this.value)"
+              class="w-full bg-[#070b14] border border-slate-700 focus:border-sky-400 focus:outline-none rounded-xl px-3 py-2 text-sm font-medium text-sky-300">
+              <option value="0.25">Suprimido (0.25x • Oculto)</option>
+              <option value="1">Normal (1.0x • Padrão)</option>
+              <option value="1.25">Elevado (1.25x • Aura Ativa)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Forma / Multiplicador</label>
+            <select id="form-multiplier" onchange="updateFormMultiplier(this.value)"
+              class="w-full bg-[#070b14] border border-slate-700 focus:border-orange-500 focus:outline-none rounded-xl px-3 py-2 text-sm font-semibold text-orange-300">
+              <option value="1">Forma Base / Imperfeito (1x)</option>
+              <option value="2">Kaio-ken x2 (2x)</option>
+              <option value="3">Kaio-ken x3 (3x)</option>
+              <option value="4">Kaio-ken x4 (4x)</option>
+              <option value="10">Potencial Liberado / Oozaru (10x)</option>
+              <option value="25">Forma Semi-Perfeita (25x)</option>
+              <option value="50">Super Saiyajin / Forma Perfeita (50x)</option>
+              <option value="100">Super Saiyajin 2 / Super Perfeito (100x)</option>
+              <option value="custom">Personalizado...</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Custom Multiplier Input (Hidden unless 'custom' selected) -->
+        <div id="custom-mult-row" class="hidden mb-4">
+          <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Multiplicador Personalizado (x)</label>
+          <input id="custom-mult-value" type="number" min="0.1" step="0.5" value="5"
+            class="w-full sm:w-48 bg-[#070b14] border border-orange-500/60 rounded-xl px-3 py-1.5 text-sm font-bold text-orange-300"
+            oninput="updateCustomMultiplier(this.value)" />
+        </div>
+
+        <!-- Active PdL Readout + Opponent Scouter Comparison -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center bg-[#070b14]/90 border border-slate-800 rounded-2xl p-4">
+          <div class="md:col-span-5">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400">PdL Atual em Combate</div>
+            <div id="pdl-current-display" class="font-display font-black text-2xl sm:text-3xl text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-orange-400 to-red-500 mt-0.5">
+              8.000
+            </div>
+            <div id="pdl-formula-hint" class="text-[11px] text-slate-400 mt-1">
+              Base 8.000 × 1.0 (Ki) × 1x (Forma)
+            </div>
+          </div>
+
+          <div class="md:col-span-7 border-t md:border-t-0 md:border-l border-slate-800 pt-3 md:pt-0 md:pl-4">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label for="opponent-pdl" class="text-[11px] uppercase tracking-wider text-emerald-400 font-bold">
+                🎯 Rastreador: PdL do Oponente
+              </label>
+              <span id="pdl-ratio-badge" class="font-display text-xs font-bold px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                1.00x
+              </span>
+            </div>
+            <input id="opponent-pdl" type="number" min="1" step="100"
+              class="w-full bg-[#0e1525] border border-emerald-500/40 focus:border-emerald-400 focus:outline-none rounded-xl px-3 py-1.5 font-display font-bold text-sm text-emerald-300 mb-2"
+              oninput="updateOpponentPdL(this.value)" />
+            <div id="pdl-tier-effect" class="text-xs leading-snug text-slate-200">
+              <!-- Populated dynamically with tactical PdL difference rule -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MIDDLE ROW: Vitals (PV & PK) + Derived Defenses & Quick Combat Rolls -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Vitals: PV & PK Bars (6 cols) -->
+      <div class="lg:col-span-6 bg-[#0e1525] border border-slate-800/90 rounded-2xl p-5 shadow-xl space-y-5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-display uppercase tracking-widest text-slate-300 font-bold">Recursos Vitais & Energia</h2>
+          <button onclick="useSenzuBean()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 transition flex items-center gap-1.5">
+            <span>🫘</span> Comer Semente dos Deuses (100%)
+          </button>
+        </div>
+
+        <!-- PV (Hit Points) -->
+        <div class="bg-[#070b14] border border-slate-800 rounded-xl p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-rose-400">Pontos de Vida (PV)</span>
+              <span class="text-[11px] text-slate-400 ml-2">(Base 20 + Mod. RES × 5)</span>
+            </div>
+            <div class="font-display font-bold text-sm text-white">
+              <span id="pv-current">30</span> <span class="text-slate-500">/</span> <span id="pv-max">30</span>
+            </div>
+          </div>
+          <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden mb-3">
+            <div id="pv-bar" class="h-full bg-gradient-to-r from-rose-600 to-emerald-400 transition-all duration-300" style="width: 100%"></div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button onclick="adjustResource('pv', -5)" class="px-2.5 py-1 rounded-lg bg-rose-950/80 hover:bg-rose-900 text-rose-300 text-xs font-bold border border-rose-800/50">-5</button>
+              <button onclick="adjustResource('pv', -1)" class="px-2.5 py-1 rounded-lg bg-rose-950/80 hover:bg-rose-900 text-rose-300 text-xs font-bold border border-rose-800/50">-1</button>
+              <button onclick="adjustResource('pv', 1)" class="px-2.5 py-1 rounded-lg bg-emerald-950/80 hover:bg-emerald-900 text-emerald-300 text-xs font-bold border border-emerald-800/50">+1</button>
+              <button onclick="adjustResource('pv', 5)" class="px-2.5 py-1 rounded-lg bg-emerald-950/80 hover:bg-emerald-900 text-emerald-300 text-xs font-bold border border-emerald-800/50">+5</button>
+            </div>
+            <span class="text-[11px] text-slate-400">Sobreviver a 0 PV ativa <strong class="text-amber-300">Zenkai</strong></span>
+          </div>
+        </div>
+
+        <!-- PK (Ki Points) -->
+        <div class="bg-[#070b14] border border-slate-800 rounded-xl p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Pontos de Ki (PK)</span>
+              <span class="text-[11px] text-slate-400 ml-2">(Base 15 + ESP × 5 + CON × 2)</span>
+            </div>
+            <div class="font-display font-bold text-sm text-white">
+              <span id="pk-current">29</span> <span class="text-slate-500">/</span> <span id="pk-max">29</span>
+            </div>
+          </div>
+          <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden mb-3">
+            <div id="pk-bar" class="h-full bg-gradient-to-r from-blue-600 via-sky-400 to-cyan-300 transition-all duration-300" style="width: 100%"></div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button onclick="adjustResource('pk', -4)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-bold border border-slate-700">-4</button>
+              <button onclick="adjustResource('pk', -1)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-bold border border-slate-700">-1</button>
+              <button onclick="adjustResource('pk', 1)" class="px-2.5 py-1 rounded-lg bg-sky-950/80 hover:bg-sky-900 text-sky-300 text-xs font-bold border border-sky-800/60">+1 (Golpe)</button>
+              <button onclick="concentrateKi()" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-bold border border-amber-500/40">⚡ Concentrar (+1d6+CON)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Derived Combat Stats & Quick Action Rolls (6 cols) -->
+      <div class="lg:col-span-6 bg-[#0e1525] border border-slate-800/90 rounded-2xl p-5 shadow-xl flex flex-col justify-between">
+        <div>
+          <h2 class="text-xs font-display uppercase tracking-widest text-slate-300 font-bold mb-4">Valores Derivados & Ações Rápidas (d20)</h2>
+
+          <div class="grid grid-cols-3 gap-3 mb-4">
+            <div class="bg-[#070b14] border border-slate-800 rounded-xl p-3 text-center">
+              <div class="text-[11px] uppercase tracking-wider text-slate-400">Defesa Física</div>
+              <div id="stat-def-phys" class="font-display font-black text-2xl text-white mt-1">12</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">10 + AGI + Ajuste PdL</div>
+            </div>
+
+            <div class="bg-[#070b14] border border-slate-800 rounded-xl p-3 text-center">
+              <div class="text-[11px] uppercase tracking-wider text-slate-400">Defesa Ki</div>
+              <div id="stat-def-ki" class="font-display font-black text-2xl text-sky-300 mt-1">12</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">10 + ESP + Ajuste PdL</div>
+            </div>
+
+            <div class="bg-[#070b14] border border-slate-800 rounded-xl p-3 text-center">
+              <div class="text-[11px] uppercase tracking-wider text-slate-400">Iniciativa</div>
+              <div id="stat-initiative" class="font-display font-black text-2xl text-amber-300 mt-1">+3</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">Mod. VEL + Mod. PER</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Combat Roll Buttons -->
+        <div class="space-y-2.5">
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Rolagens Diretas de Combate</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button onclick="rollInitiative()" class="p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-left transition group">
+              <div class="text-xs font-bold text-amber-300 group-hover:translate-x-0.5 transition-transform">⚡ Iniciativa</div>
+              <div class="text-[10px] text-slate-400">1d20 + VEL + PER</div>
+            </button>
+
+            <button onclick="rollPhysicalAttack()" class="p-2.5 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/40 text-left transition group">
+              <div class="text-xs font-bold text-orange-300 group-hover:translate-x-0.5 transition-transform">👊 Golpe Físico</div>
+              <div class="text-[10px] text-slate-300">1d20 + FOR + PdL</div>
+            </button>
+
+            <button onclick="rollKiAttack()" class="p-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-left transition group">
+              <div class="text-xs font-bold text-sky-300 group-hover:translate-x-0.5 transition-transform">🔥 Rajada de Ki</div>
+              <div class="text-[10px] text-slate-300">1d20 + ESP + PdL</div>
+            </button>
+
+            <button onclick="rollBeamClash()" class="p-2.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/40 text-left transition group">
+              <div class="text-xs font-bold text-purple-300 group-hover:translate-x-0.5 transition-transform">💥 Beam Clash</div>
+              <div class="text-[10px] text-slate-300">Disputa de Energia</div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ATTRIBUTES ROW: The 8 Core Attributes + Dice Roll Console -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- 8 Attributes Grid (8 cols) -->
+      <div class="lg:col-span-8 bg-[#0e1525] border border-slate-800/90 rounded-2xl p-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-xs font-display uppercase tracking-widest text-orange-400 font-bold">Os 8 Atributos do Guerreiro</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Clique no botão <strong class="text-slate-200">Rolar 1d20</strong> em qualquer atributo para testar na mesa.</p>
+          </div>
+          <div class="px-3 py-1 rounded-xl bg-[#070b14] border border-slate-800 text-xs text-slate-300">
+            Total Distribuído: <strong id="attr-points-total" class="font-display text-amber-400">96</strong> pts
+          </div>
+        </div>
+
+        <div id="attributes-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <!-- Rendered by JS for all 8 attributes -->
+        </div>
+      </div>
+
+      <!-- Live Dice Roll Console & History (4 cols) -->
+      <div class="lg:col-span-4 bg-[#0e1525] border border-slate-800/90 rounded-2xl p-5 shadow-xl flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-xs font-display uppercase tracking-widest text-sky-400 font-bold">Terminal de Rolagem d20</h2>
+            <button onclick="clearRollLog()" class="text-[11px] text-slate-400 hover:text-slate-200 transition">Limpar</button>
+          </div>
+
+          <!-- Active Latest Roll Display -->
+          <div id="latest-roll-box" class="bg-[#070b14] border border-slate-800 rounded-2xl p-4 text-center mb-3 min-h-[118px] flex flex-col items-center justify-center">
+            <span class="text-xs text-slate-500">Nenhuma rolagem nesta sessão.<br/>Clique em um atributo ou ataque!</span>
+          </div>
+        </div>
+
+        <!-- Roll History List -->
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-slate-500 mb-1.5">Histórico Recente</div>
+          <div id="roll-history" class="space-y-1.5 max-h-44 overflow-y-auto pr-1 text-xs">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM ROW: Techniques Manager + Inventory & Arc Notes -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Ki Techniques & Special Moves (7 cols) -->
+      <div class="lg:col-span-7 bg-[#0e1525] border border-slate-800/90 rounded-2xl p-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-xs font-display uppercase tracking-widest text-sky-400 font-bold">Técnicas de Ki & Golpes Assinados</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Usar uma técnica desconta automaticamente o custo de PK e rola o teste.</p>
+          </div>
+          <button onclick="toggleNewTechniqueForm()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 transition">
+            + Nova Técnica
+          </button>
+        </div>
+
+        <!-- Add Technique Form -->
+        <form id="new-tech-form" onsubmit="addTechnique(event)" class="hidden bg-[#070b14] border border-sky-500/30 rounded-xl p-3.5 mb-4 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input id="tech-name" type="text" required placeholder="Nome (ex.: Kamehameha)"
+              class="bg-[#0e1525] border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none" />
+            <input id="tech-cost" type="number" min="0" max="100" required placeholder="Custo PK (ex.: 5)"
+              class="bg-[#0e1525] border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none" />
+            <select id="tech-attr" class="bg-[#0e1525] border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:border-sky-400 focus:outline-none">
+              <option value="ESP">Atributo: ESP (Espírito)</option>
+              <option value="CON">Atributo: CON (Concentração)</option>
+              <option value="FOR">Atributo: FOR (Força)</option>
+              <option value="VEL">Atributo: VEL (Velocidade)</option>
+            </select>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input id="tech-desc" type="text" required placeholder="Dano e Efeito (ex.: 4d10 + ESP de dano energético; permite Beam Clash)"
+              class="flex-1 bg-[#0e1525] border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none" />
+            <button type="submit" class="px-4 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition">
+              Salvar Técnica
+            </button>
+          </div>
+        </form>
+
+        <!-- Techniques List -->
+        <div id="techniques-list" class="space-y-2.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Inventory & Zenkai / Campaign Notes (5 cols) -->
+      <div class="lg:col-span-5 bg-[#0e1525] border border-slate-800/90 rounded-2xl p-5 shadow-xl flex flex-col justify-between space-y-4">
+        <div>
+          <h2 class="text-xs font-display uppercase tracking-widest text-amber-400 font-bold mb-3">Equipamentos & Cápsulas</h2>
+          <textarea id="char-inventory" rows="4"
+            placeholder="Ex.: Rastreador Modelo Antigo, 2x Sementes dos Deuses, Roupas Pesadas (100kg)..."
+            class="w-full bg-[#070b14] border border-slate-800 focus:border-amber-400 focus:outline-none rounded-xl p-3 text-xs text-slate-200 leading-relaxed"
+            oninput="updateField('inventory', this.value)"></textarea>
+        </div>
+
+        <div>
+          <h2 class="text-xs font-display uppercase tracking-widest text-emerald-400 font-bold mb-3">Registro de Treino, Zenkai & Sagacidade</h2>
+          <textarea id="char-notes" rows="5"
+            placeholder="Anote aqui marcos de treino na gravidade aumentada, ativações de Zenkai, rivais e desejos das Esferas do Dragão..."
+            class="w-full bg-[#070b14] border border-slate-800 focus:border-emerald-400 focus:outline-none rounded-xl p-3 text-xs text-slate-200 leading-relaxed"
+            oninput="updateField('notes', this.value)"></textarea>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Rules Quick-Reference Modal -->
+  <div id="rules-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#0e1525] border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="font-display font-bold text-base text-orange-400">Guia Rápido: Sistema DBZ (Diferença de PdL + d20)</h3>
+        <button onclick="closeRulesModal()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
+        <div class="p-3 rounded-xl bg-[#070b14] border border-slate-800">
+          <strong class="text-amber-300 block mb-1">1. Tabela de Diferença de Poder de Luta (PdL Atacante ÷ PdL Defensor)</strong>
+          <ul class="list-disc pl-4 space-y-1">
+            <li><strong class="text-rose-400">Menor que 0,5x:</strong> Desvantagem Severa (-4 acerto físico, dano físico pela metade; técnicas de Ki só causam dano integral se perfurantes/concentradas).</li>
+            <li><strong class="text-amber-300">0,5x a 0,99x:</strong> Pressão Tática (-2 no acerto físico direto; exige técnica, flanqueamento ou mobilidade).</li>
+            <li><strong class="text-sky-300">1,0x a 1,99x:</strong> Combate Direto (+1 ou +2 no acerto/impacto para o maior PdL; luta franca).</li>
+            <li><strong class="text-emerald-400">2,0x ou mais:</strong> Domínio Esmagador (Vantagem nos ataques, ignora metade da redução de dano física e empurra o alvo).</li>
+          </ul>
+        </div>
+
+        <div class="p-3 rounded-xl bg-[#070b14] border border-slate-800">
+          <strong class="text-sky-300 block mb-1">2. Os 8 Atributos & Modificadores</strong>
+          <p>Cada atributo gera um modificador padrão <code class="text-amber-300">⌊(Valor - 10) / 2⌋</code>:</p>
+          <p class="mt-1"><strong>FOR</strong> (impacto físico), <strong>VEL</strong> (iniciativa e combos), <strong>AGI</strong> (esquiva e voo), <strong>RES</strong> (PV e aguentar pressão), <strong>ESP</strong> (reserva de PK e dano de Ki), <strong>CON</strong> (manter formas e carregar golpes), <strong>PER</strong> (sentir Ki/rastreador) e <strong>VON</strong> (resistir medo e ativar Zenkai).</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-[#070b14] border border-slate-800">
+          <strong class="text-orange-300 block mb-1">3. Críticos e Choques de Poder (Beam Clash)</strong>
+          <p><strong>20 Natural:</strong> Explosão de Aura! Dobra os dados de dano e recupera <strong>+2 PK</strong>. <strong>1 Natural:</strong> Abertura na guarda (próximo ataque contra você tem Vantagem).</p>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-2">
+        <button onclick="closeRulesModal()" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-bold text-xs transition">
+          Entendido, voltar à ficha
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- SYSTEM METADATA ---
+    const ATTRIBUTE_DEFS = [
+      { key: 'FOR', name: 'Força', desc: 'Golpes pesados e agarrões', color: 'text-orange-400' },
+      { key: 'VEL', name: 'Velocidade', desc: 'Iniciativa e combos rápidos', color: 'text-amber-400' },
+      { key: 'AGI', name: 'Agilidade', desc: 'Esquiva e manobras aéreas', color: 'text-emerald-400' },
+      { key: 'RES', name: 'Resistência', desc: 'PV e absorção de impacto', color: 'text-rose-400' },
+      { key: 'ESP', name: 'Espírito', desc: 'PK e potência de técnicas', color: 'text-sky-400' },
+      { key: 'CON', name: 'Concentração', desc: 'Sustentar formas e carregar Ki', color: 'text-indigo-400' },
+      { key: 'PER', name: 'Percepção', desc: 'Leitura de Ki e rastreador', color: 'text-teal-400' },
+      { key: 'VON', name: 'Vontade', desc: 'Superação, medo e Zenkai', color: 'text-purple-400' },
+    ];
+
+    const RACE_PASSIVES = {
+      'Saiyajin': '<strong>Passiva Saiyajin (Zenkai):</strong> Ao ser reduzido a 0 PV e sobreviver após descanso/Semente, aumenta permanentemente o PdL Base em +25% (1x por arco) e recebe Vantagem em testes de VON abaixo de 25% PV.',
+      'Terráqueo': '<strong>Passiva Terráqueo (Engenhosidade Marcial):</strong> Reduz o custo de PK de uma técnica pela metade (1x por combate) e recebe +2 em testes de CON para técnicas técnicas/perfurantes (ex.: Kienzan, Kikoho).',
+      'Namekuseijin': '<strong>Passiva Namekuseijin (Regeneração):</strong> Gastando 4 PK e uma ação rápida, recupera 1d8 + Mod. RES de PV. Possui +1,5m de alcance físico e Vantagem em PER auditiva.',
+      'Meio-Saiyajin': '<strong>Passiva Meio-Saiyajin (Explosão Emocional):</strong> Quando um aliado cai ou sofre crítico, pode ativar Fúria por 2 turnos, multiplicando o PdL Atual por 1,5x sem custo de PK.',
+      'Androide': '<strong>Passiva Androide (Reator Infinito):</strong> Seu PdL não é detectável por percepção de Ki comum. Regenera automaticamente 2 + Mod. CON de PK no início de todo turno.',
+      'Androide de Absorção': '<strong>Passiva Bio-Androide / Cell (Absorção & Núcleo):</strong> Drena bio-massa/energia ao acertar agarrões ou ataques críticos (recupera 1d6 PK e +10% PdL Base temporário). Possui <strong>Regeneração Celular</strong> (4 PK: cura 1d8 + RES PV), <strong>Zenkai</strong> ao sobreviver à destruição quase total e acesso às evoluções <em>Semi-Perfeita (25x)</em>, <em>Perfeita (50x)</em> e <em>Super Perfeita (100x)</em>.',
+      'Raça Freeza': '<strong>Passiva Raça Freeza (Mutação Natural):</strong> Sobrevive no vácuo espacial, possui resistência natural a dano de energia e pode suprimir o PdL para 0,1x sem gastar ação.',
+      'Majin': '<strong>Passiva Majin (Corpo Maleável):</strong> Reduz dano físico contundente em metade de RES (mín. 1) e pode copiar uma técnica observada em combate gastando +2 PK.'
+    };
+
+    const STORAGE_KEY = 'dbz_rpg_sheet_v1';
+
+    // --- DEFAULT CHARACTER STATE ---
+    const defaultState = {
+      name: 'Gohan (Saga Saiyajin / Namek)',
+      age: '11 anos',
+      height: '1,45m',
+      portrait: '',
+      race: 'Meio-Saiyajin',
+      style: 'Estilo Demoníaco (Piccolo)',
+      pdlBase: 8000,
+      kiState: 1,
+      formMultiplier: '1',
+      customMultiplier: 5,
+      opponentPdl: 8000,
+      attributes: {
+        FOR: 13,
+        VEL: 14,
+        AGI: 13,
+        RES: 12,
+        ESP: 15,
+        CON: 13,
+        PER: 12,
+        VON: 14
+      },
+      pvCurrent: 25,
+      pkCurrent: 27,
+      techniques: [
+        {
+          id: 't1',
+          name: 'Masenko',
+          cost: 4,
+          attr: 'ESP',
+          desc: '3d10 + ESP de dano energético rápido em linha; ganha +2 no acerto se usado após Concentrar.'
+        },
+        {
+          id: 't2',
+          name: 'Kamehameha Carregado',
+          cost: 7,
+          attr: 'CON',
+          desc: '5d10 + ESP de dano massivo; permite disputar Choque de Poderes (Beam Clash) com +2.'
+        },
+        {
+          id: 't3',
+          name: 'Zanzoken (Imagem Residual)',
+          cost: 2,
+          attr: 'AGI',
+          desc: 'Reação: ganha +4 na Defesa Física contra um ataque corpo a corpo e reposiciona 6m.'
+        }
+      ],
+      inventory: '• Rastreador Verde (Alcance 10km)\n• 2x Sementes dos Deuses\n• Traje de Treino Pesado',
+      notes: '• Sobreviveu ao treinamento rigoroso nas montanhas.\n• Meta: Dominar controle de Ki sob pressão antes do próximo oponente de elite.',
+      rollHistory: []
+    };
+
+    let state = loadState();
+
+    // --- STATE PERSISTENCE ---
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return { ...structuredClone(defaultState), ...parsed };
+      } catch (e) {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const indicator = document.getElementById('save-indicator');
+        if (indicator) {
+          indicator.textContent = '✓ Salvo agora';
+          setTimeout(() => {
+            indicator.textContent = '✓ Salvo automaticamente';
+          }, 1200);
+        }
+      } catch (e) {
+        console.warn('Erro ao salvar no localStorage', e);
+      }
+    }
+
+    // --- MATH & SYSTEM CALCULATIONS ---
+    function getModifier(val) {
+      return Math.floor((Number(val || 10) - 10) / 2);
+    }
+
+    function formatMod(mod) {
+      return mod >= 0 ? `+${mod}` : `${mod}`;
+    }
+
+    function getActiveFormMult() {
+      if (state.formMultiplier === 'custom') {
+        return Math.max(0.1, Number(state.customMultiplier) || 1);
+      }
+      return Math.max(0.1, Number(state.formMultiplier) || 1);
+    }
+
+    function getCurrentPdL() {
+      const base = Math.max(1, Number(state.pdlBase) || 1);
+      const kiMult = Number(state.kiState) || 1;
+      const formMult = getActiveFormMult();
+      return Math.round(base * kiMult * formMult);
+    }
+
+    function getPdLComparison() {
+      const myPdL = getCurrentPdL();
+      const oppPdL = Math.max(1, Number(state.opponentPdl) || 1);
+      const ratio = myPdL / oppPdL;
+
+      if (ratio < 0.5) {
+        return {
+          ratio,
+          tierName: 'Desvantagem Severa',
+          pdlRollMod: -4,
+          badgeClass: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+          desc: '<strong>Desvantagem Severa (&lt;0,5x):</strong> -4 no acerto físico e dano físico pela metade. Técnicas de Ki só causam dano integral se forem perfurantes/concentradas.'
+        };
+      } else if (ratio < 1.0) {
+        return {
+          ratio,
+          tierName: 'Pressão Tática',
+          pdlRollMod: -2,
+          badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+          desc: '<strong>Pressão Tática (0,5x a 0,99x):</strong> -2 no acerto físico direto. Use técnicas especiais, mobilidade ou eleve seu Ki para abrir brechas.'
+        };
+      } else if (ratio < 2.0) {
+        const bonus = ratio >= 1.4 ? 2 : 1;
+        return {
+          ratio,
+          tierName: 'Combate Direto',
+          pdlRollMod: bonus,
+          badgeClass: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
+          desc: `<strong>Combate Direto (1,0x a 1,99x):</strong> Luta franca! Você recebe <strong>+${bonus}</strong> no acerto e impacto pela vantagem de Poder de Luta.`
+        };
+      } else {
+        return {
+          ratio,
+          tierName: 'Domínio Esmagador',
+          pdlRollMod: 4,
+          badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+          desc: '<strong>Domínio Esmagador (≥2,0x):</strong> Você tem <strong>Vantagem (2d20)</strong> nos ataques, ignora metade da redução de dano física e empurra o alvo a cada golpe!'
+        };
+      }
+    }
+
+    function getDerivedStats() {
+      const modFOR = getModifier(state.attributes.FOR);
+      const modVEL = getModifier(state.attributes.VEL);
+      const modAGI = getModifier(state.attributes.AGI);
+      const modRES = getModifier(state.attributes.RES);
+      const modESP = getModifier(state.attributes.ESP);
+      const modCON = getModifier(state.attributes.CON);
+      const modPER = getModifier(state.attributes.PER);
+      const modVON = getModifier(state.attributes.VON);
+
+      const pvMax = Math.max(5, 20 + modRES * 5);
+      const pkMax = Math.max(5, 15 + modESP * 5 + modCON * 2);
+
+      const comp = getPdLComparison();
+      const pdlDefBonus = comp.ratio >= 2.0 ? 3 : comp.ratio >= 1.25 ? 1 : comp.ratio < 0.5 ? -2 : 0;
+
+      const defPhys = 10 + modAGI + pdlDefBonus;
+      const defKi = 10 + modESP + pdlDefBonus;
+      const initiative = modVEL + modPER;
+
+      return {
+        mods: { FOR: modFOR, VEL: modVEL, AGI: modAGI, RES: modRES, ESP: modESP, CON: modCON, PER: modPER, VON: modVON },
+        pvMax,
+        pkMax,
+        defPhys,
+        defKi,
+        initiative,
+        comp
+      };
+    }
+
+    // --- UI RENDERING ---
+    function renderAll() {
+      // Identity fields
+      document.getElementById('char-name').value = state.name || '';
+      document.getElementById('char-age').value = state.age || '';
+      document.getElementById('char-height').value = state.height || '';
+      document.getElementById('char-race').value = state.race;
+      document.getElementById('char-style').value = state.style;
+      document.getElementById('race-passive-box').innerHTML = RACE_PASSIVES[state.race] || '';
+      renderPortrait();
+
+      // PdL fields
+      document.getElementById('pdl-base').value = state.pdlBase;
+      document.getElementById('ki-state').value = String(state.kiState);
+      document.getElementById('form-multiplier').value = state.formMultiplier;
+      document.getElementById('opponent-pdl').value = state.opponentPdl;
+
+      const customRow = document.getElementById('custom-mult-row');
+      if (state.formMultiplier === 'custom') {
+        customRow.classList.remove('hidden');
+        document.getElementById('custom-mult-value').value = state.customMultiplier;
+      } else {
+        customRow.classList.add('hidden');
+      }
+
+      const currentPdL = getCurrentPdL();
+      const formMult = getActiveFormMult();
+      document.getElementById('pdl-current-display').textContent = currentPdL.toLocaleString('pt-BR');
+      document.getElementById('pdl-formula-hint').textContent =
+        `Base ${Number(state.pdlBase).toLocaleString('pt-BR')} × ${state.kiState}x (Ki) × ${formMult}x (Forma)`;
+
+      // Aura visual highlight when transformed or elevated
+      const pdlCard = document.getElementById('pdl-card');
+      const statusBadge = document.getElementById('pdl-status-badge');
+      if (formMult > 1 || Number(state.kiState) > 1) {
+        pdlCard.classList.add('aura-active');
+        statusBadge.textContent = formMult > 1 ? `Transformado (${formMult}x)` : 'Ki Elevado (1.25x)';
+        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-500/25 text-orange-300 border border-orange-400/50';
+      } else {
+        pdlCard.classList.remove('aura-active');
+        statusBadge.textContent = Number(state.kiState) < 1 ? 'Ki Suprimido (0.25x)' : 'Aura Normal (1.0x)';
+        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700';
+      }
+
+      // PdL Comparator
+      const derived = getDerivedStats();
+      const ratioBadge = document.getElementById('pdl-ratio-badge');
+      ratioBadge.textContent = `${derived.comp.ratio.toFixed(2)}x`;
+      ratioBadge.className = `font-display text-xs font-bold px-2 py-0.5 rounded-lg border ${derived.comp.badgeClass}`;
+      document.getElementById('pdl-tier-effect').innerHTML = derived.comp.desc;
+
+      // Vitals (clamp current values to max)
+      state.pvCurrent = Math.min(state.pvCurrent, derived.pvMax);
+      state.pkCurrent = Math.min(state.pkCurrent, derived.pkMax);
+
+      document.getElementById('pv-current').textContent = state.pvCurrent;
+      document.getElementById('pv-max').textContent = derived.pvMax;
+      const pvPct = Math.max(0, Math.min(100, (state.pvCurrent / derived.pvMax) * 100));
+      document.getElementById('pv-bar').style.width = `${pvPct}%`;
+
+      document.getElementById('pk-current').textContent = state.pkCurrent;
+      document.getElementById('pk-max').textContent = derived.pkMax;
+      const pkPct = Math.max(0, Math.min(100, (state.pkCurrent / derived.pkMax) * 100));
+      document.getElementById('pk-bar').style.width = `${pkPct}%`;
+
+      // Derived Combat Stats
+      document.getElementById('stat-def-phys').textContent = derived.defPhys;
+      document.getElementById('stat-def-ki').textContent = derived.defKi;
+      document.getElementById('stat-initiative').textContent = formatMod(derived.initiative);
+
+      // Render 8 Attributes
+      renderAttributes(derived.mods);
+
+      // Render Techniques
+      renderTechniques();
+
+      // Inventory & Notes
+      document.getElementById('char-inventory').value = state.inventory;
+      document.getElementById('char-notes').value = state.notes;
+
+      // Roll History
+      renderRollHistory();
+    }
+
+    function renderAttributes(mods) {
+      const grid = document.getElementById('attributes-grid');
+      let totalPoints = 0;
+
+      grid.innerHTML = ATTRIBUTE_DEFS.map(attr => {
+        const val = Number(state.attributes[attr.key]) || 10;
+        totalPoints += val;
+        const mod = mods[attr.key];
+        return `
+          <div class="bg-[#070b14] border border-slate-800 hover:border-slate-700 rounded-xl p-3 flex flex-col justify-between transition">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-display font-extrabold text-sm ${attr.color}">${attr.key}</span>
+              <span class="px-2 py-0.5 rounded-md bg-slate-800 font-display font-bold text-xs text-white">
+                ${formatMod(mod)}
+              </span>
+            </div>
+            <div class="text-[11px] font-semibold text-slate-200">${attr.name}</div>
+            <div class="text-[10px] text-slate-500 mb-2.5 leading-tight">${attr.desc}</div>
+
+            <div class="flex items-center justify-between gap-1.5 mt-auto">
+              <div class="flex items-center bg-[#0e1525] border border-slate-700/80 rounded-lg overflow-hidden">
+                <button onclick="changeAttribute('${attr.key}', -1)" class="px-2 py-1 text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800">-</button>
+                <span class="px-2 text-xs font-display font-bold text-white">${val}</span>
+                <button onclick="changeAttribute('${attr.key}', 1)" class="px-2 py-1 text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800">+</button>
+              </div>
+              <button onclick="rollAttribute('${attr.key}')" title="Rolar 1d20 + ${attr.key}"
+                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-orange-500 hover:text-slate-950 text-orange-300 font-bold text-[11px] transition">
+                🎲 d20
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('attr-points-total').textContent = totalPoints;
+    }
+
+    function renderTechniques() {
+      const list = document.getElementById('techniques-list');
+      if (!state.techniques || state.techniques.length === 0) {
+        list.innerHTML = `<div class="text-xs text-slate-500 bg-[#070b14] border border-slate-800 rounded-xl p-4 text-center">Nenhuma técnica cadastrada. Clique em <strong>+ Nova Técnica</strong> para criar seus golpes!</div>`;
+        return;
+      }
+
+      list.innerHTML = state.techniques.map(tech => `
+        <div class="bg-[#070b14] border border-slate-800 hover:border-sky-500/40 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-bold text-sm text-white">${escapeHTML(tech.name)}</span>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                ${tech.cost} PK
+              </span>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-800 text-slate-300">
+                Base: ${tech.attr}
+              </span>
+            </div>
+            <p class="text-xs text-slate-400">${escapeHTML(tech.desc)}</p>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="useTechnique('${tech.id}')"
+              class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-xs shadow-md shadow-sky-500/20 transition">
+              ⚡ Disparar
+            </button>
+            <button onclick="deleteTechnique('${tech.id}')" title="Remover técnica"
+              class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-rose-950 text-slate-400 hover:text-rose-400 text-xs transition">
+              ✕
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // --- INTERACTIVE MUTATORS ---
+    function renderPortrait() {
+      const img = document.getElementById('char-portrait-img');
+      const placeholder = document.getElementById('char-portrait-placeholder');
+      if (state.portrait && state.portrait.trim() !== '') {
+        img.src = state.portrait;
+        img.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+      } else {
+        img.removeAttribute('src');
+        img.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+      }
+    }
+
+    function handlePortraitUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (file.size > 2.5 * 1024 * 1024) {
+        showToast('Imagem muito grande (máx. 2,5 MB). Tente uma imagem menor ou use URL.', 'error');
+        event.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        state.portrait = e.target.result;
+        saveState();
+        renderPortrait();
+        showToast('Imagem do guerreiro atualizada!', 'success');
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function togglePortraitUrlInput() {
+      const box = document.getElementById('portrait-url-box');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) {
+        const input = document.getElementById('portrait-url-field');
+        input.value = state.portrait && state.portrait.startsWith('http') ? state.portrait : '';
+        input.focus();
+      }
+    }
+
+    function applyPortraitUrl() {
+      const url = document.getElementById('portrait-url-field').value.trim();
+      if (!url) return;
+      state.portrait = url;
+      document.getElementById('portrait-url-box').classList.add('hidden');
+      saveState();
+      renderPortrait();
+      showToast('URL da imagem aplicada à ficha!', 'success');
+    }
+
+    function handlePortraitError() {
+      const img = document.getElementById('char-portrait-img');
+      const placeholder = document.getElementById('char-portrait-placeholder');
+      img.classList.add('hidden');
+      placeholder.classList.remove('hidden');
+    }
+
+    function clearPortrait() {
+      state.portrait = '';
+      saveState();
+      renderPortrait();
+      showToast('Imagem removida da ficha.', 'info');
+    }
+
+    function updateField(field, value) {
+      state[field] = value;
+      saveState();
+      if (field === 'race') {
+        document.getElementById('race-passive-box').innerHTML = RACE_PASSIVES[value] || '';
+      }
+    }
+
+    function updatePdLBase(val) {
+      state.pdlBase = Math.max(1, Number(val) || 1);
+      saveState();
+      renderAll();
+    }
+
+    function updateKiState(val) {
+      state.kiState = Number(val) || 1;
+      saveState();
+      renderAll();
+    }
+
+    function updateFormMultiplier(val) {
+      state.formMultiplier = val;
+      saveState();
+      renderAll();
+    }
+
+    function updateCustomMultiplier(val) {
+      state.customMultiplier = Math.max(0.1, Number(val) || 1);
+      saveState();
+      renderAll();
+    }
+
+    function updateOpponentPdL(val) {
+      state.opponentPdl = Math.max(1, Number(val) || 1);
+      saveState();
+      renderAll();
+    }
+
+    function changeAttribute(key, delta) {
+      const current = Number(state.attributes[key]) || 10;
+      const next = Math.max(1, Math.min(30, current + delta));
+      state.attributes[key] = next;
+      saveState();
+      renderAll();
+    }
+
+    function adjustResource(type, delta) {
+      const derived = getDerivedStats();
+      if (type === 'pv') {
+        state.pvCurrent = Math.max(0, Math.min(derived.pvMax, state.pvCurrent + delta));
+      } else if (type === 'pk') {
+        state.pkCurrent = Math.max(0, Math.min(derived.pkMax, state.pkCurrent + delta));
+      }
+      saveState();
+      renderAll();
+    }
+
+    function useSenzuBean() {
+      const derived = getDerivedStats();
+      state.pvCurrent = derived.pvMax;
+      state.pkCurrent = derived.pkMax;
+      saveState();
+      renderAll();
+      showToast('🫘 Semente dos Deuses consumida! PV e PK totalmente restaurados.', 'success');
+    }
+
+    function concentrateKi() {
+      const derived = getDerivedStats();
+      const d6 = Math.floor(Math.random() * 6) + 1;
+      const gain = Math.max(1, d6 + derived.mods.CON);
+      state.pkCurrent = Math.min(derived.pkMax, state.pkCurrent + gain);
+      saveState();
+      renderAll();
+      pushRollResult({
+        title: '⚡ Concentrar Aura',
+        d20: d6,
+        total: gain,
+        formula: `1d6 (${d6}) + CON (${formatMod(derived.mods.CON)})`,
+        tag: `+${gain} PK Recuperados`,
+        isCrit: false,
+        isFail: false
+      });
+    }
+
+    // --- DICE ROLLER ENGINE ---
+    function rollD20() {
+      return Math.floor(Math.random() * 20) + 1;
+    }
+
+    function rollAttribute(key) {
+      const derived = getDerivedStats();
+      const mod = derived.mods[key];
+      const d20 = rollD20();
+      const total = d20 + mod;
+      const attrInfo = ATTRIBUTE_DEFS.find(a => a.key === key);
+
+      pushRollResult({
+        title: `Teste de ${attrInfo.name} (${key})`,
+        d20,
+        total,
+        formula: `1d20 (${d20}) ${formatMod(mod)}`,
+        tag: d20 === 20 ? 'EXPLOSÃO DE AURA!' : d20 === 1 ? 'ABERTURA!' : 'Teste de Atributo',
+        isCrit: d20 === 20,
+        isFail: d20 === 1
+      });
+    }
+
+    function rollInitiative() {
+      const derived = getDerivedStats();
+      const d20 = rollD20();
+      const total = d20 + derived.initiative;
+
+      pushRollResult({
+        title: '⚡ Iniciativa de Combate',
+        d20,
+        total,
+        formula: `1d20 (${d20}) + VEL/PER (${formatMod(derived.initiative)})`,
+        tag: 'Ordem de Turno',
+        isCrit: d20 === 20,
+        isFail: d20 === 1
+      });
+    }
+
+    function rollPhysicalAttack() {
+      const derived = getDerivedStats();
+      const d20 = rollD20();
+      const pdlBonus = derived.comp.pdlRollMod;
+      const total = d20 + derived.mods.FOR + pdlBonus;
+
+      // Crits restore +2 PK per rules
+      if (d20 === 20) {
+        state.pkCurrent = Math.min(derived.pkMax, state.pkCurrent + 2);
+        saveState();
+        renderAll();
+      }
+
+      pushRollResult({
+        title: '👊 Ataque Físico (Corpo a Corpo)',
+        d20,
+        total,
+        formula: `1d20 (${d20}) + FOR (${formatMod(derived.mods.FOR)}) + PdL (${formatMod(pdlBonus)})`,
+        tag: d20 === 20 ? 'CRÍTICO! Dano 2x & +2 PK' : derived.comp.tierName,
+        isCrit: d20 === 20,
+        isFail: d20 === 1
+      });
+    }
+
+    function rollKiAttack() {
+      const derived = getDerivedStats();
+      const d20 = rollD20();
+      const pdlBonus = derived.comp.pdlRollMod;
+      const total = d20 + derived.mods.ESP + pdlBonus;
+
+      pushRollResult({
+        title: '🔥 Rajada de Ki Básica',
+        d20,
+        total,
+        formula: `1d20 (${d20}) + ESP (${formatMod(derived.mods.ESP)}) + PdL (${formatMod(pdlBonus)})`,
+        tag: d20 === 20 ? 'EXPLOSÃO DE AURA!' : derived.comp.tierName,
+        isCrit: d20 === 20,
+        isFail: d20 === 1
+      });
+    }
+
+    function rollBeamClash() {
+      const derived = getDerivedStats();
+      const d20 = rollD20();
+      const pdlBonus = derived.comp.pdlRollMod;
+      const total = d20 + derived.mods.ESP + derived.mods.CON + pdlBonus;
+
+      pushRollResult({
+        title: '💥 Choque de Poderes (Beam Clash)',
+        d20,
+        total,
+        formula: `1d20 (${d20}) + ESP (${formatMod(derived.mods.ESP)}) + CON (${formatMod(derived.mods.CON)}) + PdL (${formatMod(pdlBonus)})`,
+        tag: 'Vença por 5+ para empurrar o feixe!',
+        isCrit: d20 === 20,
+        isFail: d20 === 1
+      });
+    }
+
+    function pushRollResult(entry) {
+      const latestBox = document.getElementById('latest-roll-box');
+      const borderClass = entry.isCrit
+        ? 'border-amber-400 bg-amber-500/10'
+        : entry.isFail
+          ? 'border-rose-500 bg-rose-500/10'
+          : 'border-sky-500/40 bg-[#070b14]';
+
+      const numColor = entry.isCrit
+        ? 'text-amber-300'
+        : entry.isFail
+          ? 'text-rose-400'
+          : 'text-white';
+
+      latestBox.className = `border rounded-2xl p-4 text-center mb-3 min-h-[118px] flex flex-col items-center justify-center dice-pop ${borderClass}`;
+      latestBox.innerHTML = `
+        <div class="text-[11px] uppercase tracking-wider font-bold text-slate-300">${entry.title}</div>
+        <div class="font-display font-black text-4xl my-1 ${numColor}">${entry.total}</div>
+        <div class="text-[11px] text-slate-400">${entry.formula}</div>
+        <div class="mt-1.5 inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-amber-300">${entry.tag}</div>
+      `;
+
+      state.rollHistory.unshift({
+        time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        ...entry
+      });
+      state.rollHistory = state.rollHistory.slice(0, 15);
+      saveState();
+      renderRollHistory();
+    }
+
+    function renderRollHistory() {
+      const container = document.getElementById('roll-history');
+      if (!state.rollHistory || state.rollHistory.length === 0) {
+        container.innerHTML = `<div class="text-slate-600 italic text-[11px]">Sem histórico ainda.</div>`;
+        return;
+      }
+
+      container.innerHTML = state.rollHistory.map(item => `
+        <div class="flex items-center justify-between bg-[#070b14] border border-slate-800/80 rounded-lg px-2.5 py-1.5">
+          <div class="truncate pr-2">
+            <span class="text-slate-300 font-medium">${item.title}</span>
+            <span class="text-[10px] text-slate-500 block">${item.formula}</span>
+          </div>
+          <div class="font-display font-bold text-sm shrink-0 ${item.isCrit ? 'text-amber-300' : item.isFail ? 'text-rose-400' : 'text-sky-300'}">
+            ${item.total}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function clearRollLog() {
+      state.rollHistory = [];
+      saveState();
+      renderRollHistory();
+      document.getElementById('latest-roll-box').innerHTML =
+        `<span class="text-xs text-slate-500">Histórico limpo.<br/>Pronto para novas rolagens!</span>`;
+    }
+
+    // --- TECHNIQUES MANAGEMENT ---
+    function toggleNewTechniqueForm() {
+      const form = document.getElementById('new-tech-form');
+      form.classList.toggle('hidden');
+    }
+
+    function addTechnique(e) {
+      e.preventDefault();
+      const name = document.getElementById('tech-name').value.trim();
+      const cost = Math.max(0, Number(document.getElementById('tech-cost').value) || 0);
+      const attr = document.getElementById('tech-attr').value;
+      const desc = document.getElementById('tech-desc').value.trim();
+
+      if (!name) return;
+
+      state.techniques.push({
+        id: 'tech_' + Date.now(),
+        name,
+        cost,
+        attr,
+        desc
+      });
+
+      document.getElementById('new-tech-form').reset();
+      document.getElementById('new-tech-form').classList.add('hidden');
+      saveState();
+      renderTechniques();
+      showToast(`Técnica "${name}" adicionada à ficha!`, 'success');
+    }
+
+    function useTechnique(id) {
+      const tech = state.techniques.find(t => t.id === id);
+      if (!tech) return;
+
+      if (state.pkCurrent < tech.cost) {
+        showToast(`PK insuficiente para ${tech.name}! (Necessário: ${tech.cost} PK, Atual: ${state.pkCurrent} PK)`, 'error');
+        return;
+      }
+
+      state.pkCurrent -= tech.cost;
+      const derived = getDerivedStats();
+      const d20 = rollD20();
+      const attrMod = derived.mods[tech.attr] || 0;
+      const pdlBonus = derived.comp.pdlRollMod;
+      const total = d20 + attrMod + pdlBonus;
+
+      saveState();
+      renderAll();
+
+      pushRollResult({
+        title: `⚡ ${tech.name} (-${tech.cost} PK)`,
+        d20,
+        total,
+        formula: `1d20 (${d20}) + ${tech.attr} (${formatMod(attrMod)}) + PdL (${formatMod(pdlBonus)})`,
+        tag: d20 === 20 ? 'CRÍTICO! Dano Dobrado!' : derived.comp.tierName,
+        isCrit: d20 === 20,
+        isFail: d20 === 1
+      });
+    }
+
+    function deleteTechnique(id) {
+      state.techniques = state.techniques.filter(t => t.id !== id);
+      saveState();
+      renderTechniques();
+    }
+
+    // --- IMPORT / EXPORT / RESET ---
+    function exportSheetJSON() {
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeName = (state.name || 'guerreiro-dbz').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      a.href = url;
+      a.download = `ficha-${safeName}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Ficha exportada em JSON com sucesso!', 'success');
+    }
+
+    function importSheetJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!imported.attributes || typeof imported.pdlBase === 'undefined') {
+            throw new Error('Formato de ficha inválido');
+          }
+          state = { ...structuredClone(defaultState), ...imported };
+          saveState();
+          renderAll();
+          showToast('Ficha importada com sucesso!', 'success');
+        } catch (err) {
+          showToast('Erro ao importar JSON: arquivo incompatível.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function confirmResetSheet() {
+      // Custom non-blocking confirmation toast (never uses confirm() or alert())
+      const container = document.getElementById('toast-container');
+      const box = document.createElement('div');
+      box.className = 'pointer-events-auto bg-[#0e1525] border border-rose-500/60 rounded-xl p-3.5 shadow-2xl text-xs text-slate-200 space-y-2.5';
+      box.innerHTML = `
+        <div class="font-bold text-rose-300">Resetar ficha para o modelo inicial?</div>
+        <p class="text-slate-400">Isso substituirá os dados atuais no navegador.</p>
+        <div class="flex justify-end gap-2">
+          <button id="cancel-reset-btn" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">Cancelar</button>
+          <button id="do-reset-btn" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold hover:bg-rose-500">Sim, Resetar</button>
+        </div>
+      `;
+      container.appendChild(box);
+
+      box.querySelector('#cancel-reset-btn').onclick = () => box.remove();
+      box.querySelector('#do-reset-btn').onclick = () => {
+        state = structuredClone(defaultState);
+        saveState();
+        renderAll();
+        box.remove();
+        showToast('Ficha restaurada para o padrão inicial.', 'success');
+      };
+    }
+
+    // --- MODALS & TOASTS ---
+    function openRulesModal() {
+      document.getElementById('rules-modal').classList.remove('hidden');
+    }
+
+    function closeRulesModal() {
+      document.getElementById('rules-modal').classList.add('hidden');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-950/95 border-rose-500/60 text-rose-200'
+        : type === 'success'
+          ? 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200'
+          : 'bg-slate-900/95 border-sky-500/50 text-sky-200';
+
+      toast.className = `pointer-events-auto border rounded-xl px-4 py-3 shadow-xl text-xs font-medium transition-all duration-300 ${colors}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>

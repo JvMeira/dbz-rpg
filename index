@@ -8,41 +8,216 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            display: ['Orbitron', 'sans-serif'],
-          },
-          colors: {
-            obsidian: '#070b14',
-            panel: '#0e1525',
-            panelLight: '#151f36',
-            kiOrange: '#f97316',
-            ssjGold: '#eab308',
-            kiCyan: '#38bdf8',
-            scouterGreen: '#10b981',
-            scouterRed: '#ef4444',
-          }
-        }
-      }
-    };
-  </script>
   <style>
+    /* Fallback & Core Self-Contained Dark Scouter Theme (Works even if Tailwind CDN is blocked) */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-obsidian: #070b14;
+      --bg-panel: #0e1525;
+      --bg-card: #070b14;
+      --border-subtle: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --orange: #f97316;
+      --amber: #f59e0b;
+      --sky: #38bdf8;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+    }
+
     body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: #070b14;
       background-image:
-        radial-gradient(circle at 15% 15%, rgba(249, 115, 22, 0.08) 0%, transparent 35%),
-        radial-gradient(circle at 85% 25%, rgba(56, 189, 248, 0.07) 0%, transparent 40%),
+        radial-gradient(circle at 15% 15%, rgba(249, 115, 22, 0.09) 0%, transparent 35%),
+        radial-gradient(circle at 85% 25%, rgba(56, 189, 248, 0.08) 0%, transparent 40%),
         linear-gradient(to bottom, #070b14, #0a101f);
       color: #f1f5f9;
       min-height: 100vh;
+      line-height: 1.45;
     }
 
-    /* Scouter grid subtle overlay */
+    .font-display {
+      font-family: 'Orbitron', 'Inter', sans-serif;
+    }
+
+    /* Essential utility guarantees even without external CDN */
+    .hidden {
+      display: none !important;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(7, 11, 20, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #1e293b;
+    }
+
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    section {
+      background-color: #0e1525;
+      border: 1px solid #1e293b;
+      border-radius: 1rem;
+      padding: 1.25rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Grid layouts fallback */
+    .grid {
+      display: grid;
+      gap: 1rem;
+    }
+    @media (min-width: 640px) {
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .sm\:grid-cols-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+      .sm\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .sm\:col-span-2 { grid-column: span 2 / span 2; }
+      .sm\:col-span-3 { grid-column: span 3 / span 3; }
+      .sm\:col-span-4 { grid-column: span 4 / span 4; }
+      .sm\:col-span-5 { grid-column: span 5 / span 5; }
+    }
+    @media (min-width: 1024px) {
+      .lg\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .lg\:col-span-4 { grid-column: span 4 / span 4; }
+      .lg\:col-span-5 { grid-column: span 5 / span 5; }
+      .lg\:col-span-6 { grid-column: span 6 / span 6; }
+      .lg\:col-span-7 { grid-column: span 7 / span 7; }
+      .lg\:col-span-8 { grid-column: span 8 / span 8; }
+    }
+    @media (min-width: 768px) {
+      .md\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .md\:col-span-5 { grid-column: span 5 / span 5; }
+      .md\:col-span-7 { grid-column: span 7 / span 7; }
+    }
+
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .justify-end { justify-content: flex-end; }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .gap-5 { gap: 1.25rem; }
+    .gap-6 { gap: 1.5rem; }
+
+    /* Form Controls Dark Styling */
+    input, select, textarea {
+      background-color: #070b14;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 0.65rem;
+      padding: 0.45rem 0.75rem;
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #f97316;
+      box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.2);
+    }
+
+    button, label.cursor-pointer {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      background-color: #1e293b;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      border-radius: 0.65rem;
+      padding: 0.45rem 0.75rem;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    button:hover, label.cursor-pointer:hover {
+      background-color: #334155;
+      border-color: #475569;
+    }
+
+    /* Specific Accent Buttons */
+    .btn-orange {
+      background: linear-gradient(135deg, #f97316, #f59e0b);
+      color: #070b14 !important;
+      border-color: #fbbf24;
+      font-weight: 800;
+    }
+    .btn-orange:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-sky {
+      background: rgba(14, 165, 233, 0.18);
+      color: #7dd3fc !important;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    .btn-sky:hover {
+      background: rgba(14, 165, 233, 0.3);
+    }
+
+    .btn-emerald {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7 !important;
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+    .btn-emerald:hover {
+      background: rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-rose {
+      background: rgba(225, 29, 72, 0.22);
+      color: #fda4af !important;
+      border-color: rgba(244, 63, 94, 0.45);
+    }
+    .btn-rose:hover {
+      background: rgba(225, 29, 72, 0.35);
+    }
+
+    .btn-amber {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d !important;
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .card-dark {
+      background-color: #070b14;
+      border: 1px solid #1e293b;
+      border-radius: 0.85rem;
+      padding: 0.85rem;
+    }
+
     .scouter-grid {
       background-size: 28px 28px;
       background-image:
@@ -50,7 +225,6 @@
         linear-gradient(to bottom, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
     }
 
-    /* Custom Scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -66,7 +240,6 @@
       background: #f97316;
     }
 
-    /* Aura Pulse Animations */
     @keyframes auraGlow {
       0%, 100% { box-shadow: 0 0 18px rgba(249, 115, 22, 0.25); }
       50% { box-shadow: 0 0 32px rgba(234, 179, 8, 0.45); }
@@ -87,17 +260,15 @@
 </head>
 <body class="scouter-grid antialiased selection:bg-orange-500 selection:text-white pb-12">
 
-  <!-- Toast / Message Banner (No alert() used) -->
-  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+  <!-- Toast / Message Banner -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none" style="position:fixed;bottom:16px;right:16px;z-index:60;"></div>
 
   <!-- Top Navigation Bar -->
-  <header class="sticky top-0 z-40 backdrop-blur-md bg-[#070b14]/85 border-b border-slate-800/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- Brand / Emblem -->
+  <header>
+    <div style="max-width:1280px;margin:0 auto;padding:0.75rem 1rem;" class="flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center shadow-lg shadow-orange-500/25 shrink-0">
-          <!-- Custom 4-Star Dragon Ball SVG -->
-          <svg class="w-7 h-7 text-red-700" viewBox="0 0 64 64" fill="none">
+        <div style="width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#f97316,#f59e0b);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <svg style="width:28px;height:28px;" viewBox="0 0 64 64" fill="none">
             <circle cx="32" cy="32" r="28" fill="url(#dbGrad)" stroke="#fef08a" stroke-width="2"/>
             <ellipse cx="22" cy="18" rx="7" ry="4" transform="rotate(-25 22 18)" fill="rgba(255,255,255,0.55)"/>
             <polygon points="32,16 34,21 39,21 35,24 36,29 32,26 28,29 29,24 25,21 30,21" fill="#dc2626"/>
@@ -115,111 +286,225 @@
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="font-display font-extrabold text-base sm:text-lg tracking-wider text-white">
-              DBZ <span class="text-orange-400">SCOUTER</span> RPG
+            <h1 class="font-display" style="margin:0;font-size:1.05rem;font-weight:800;letter-spacing:0.05em;color:#fff;">
+              DBZ <span style="color:#fb923c;">SCOUTER</span> RPG
             </h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-orange-500/15 text-orange-300 border border-orange-500/30">
+            <span style="padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(249,115,22,0.18);color:#fdba74;border:1px solid rgba(249,115,22,0.35);">
               Sistema d20 • PdL
             </span>
           </div>
-          <p class="text-xs text-slate-400">8 Atributos • Diferença de Poder de Luta • Gestão de Ki</p>
+          <p style="margin:0;font-size:0.75rem;color:#94a3b8;">8 Atributos • Diferença de Poder de Luta • Turnos & Escudo do Mestre</p>
         </div>
       </div>
 
-      <!-- Sheet Actions -->
       <div class="flex items-center gap-2 flex-wrap">
-        <button onclick="openRulesModal()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-sky-300 border border-sky-500/30 transition flex items-center gap-1.5">
-          <span>📘</span> Regras do Sistema
+        <button type="button" onclick="handleGmButtonClick()" id="gm-toggle-btn" class="btn-amber">
+          <span id="gm-lock-icon">🔒</span> Escudo do Mestre
         </button>
-        <button onclick="exportSheetJSON()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+        <button type="button" onclick="openRulesModal()" class="btn-sky">
+          <span>📘</span> Regras
+        </button>
+        <button type="button" onclick="exportSheetJSON()">
           Exportar JSON
         </button>
-        <label class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+        <label class="cursor-pointer">
           Importar JSON
           <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importSheetJSON(event)" />
         </label>
-        <button onclick="confirmResetSheet()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-950/70 hover:bg-rose-900/80 text-rose-300 border border-rose-800/60 transition">
+        <button type="button" onclick="confirmResetSheet()" class="btn-rose">
           Resetar
         </button>
       </div>
     </div>
+
+    <!-- GM PASSWORD UNLOCK BAR (Only shown when GM clicks Escudo do Mestre while locked) -->
+    <div id="gm-auth-bar" class="hidden" style="max-width:1280px;margin:0 auto;padding:0 1rem 0.75rem;">
+      <form onsubmit="unlockGmScreen(event)" class="card-dark flex flex-wrap items-center justify-between gap-2" style="border-color:rgba(245,158,11,0.5);">
+        <span style="font-size:0.78rem;font-weight:700;color:#fcd34d;">
+          🔐 Acesso Restrito ao Mestre: digite a senha para visualizar o Escudo (Padrão: <code style="color:#fff;">1234</code>)
+        </span>
+        <div class="flex items-center gap-2">
+          <input id="gm-pin-input" type="password" placeholder="Senha do Mestre" style="width:150px;" />
+          <button type="submit" class="btn-orange">Desbloquear</button>
+          <button type="button" onclick="closeGmAuthBar()">Cancelar</button>
+        </div>
+      </form>
+    </div>
   </header>
 
   <!-- Main Dashboard Grid -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+  <main>
 
-    <!-- TOP ROW: Character Identity + Power Level (PdL) Scouter Engine -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-      <!-- Character Identity Card (5 cols) -->
-      <div class="lg:col-span-5 bg-[#0e1525] border border-slate-800/90 rounded-2xl p-5 shadow-xl flex flex-col justify-between">
+    <!-- GM SCREEN / ESCUDO DO MESTRE (Restricted to GM only) -->
+    <section id="gm-screen-section" class="hidden" style="border:2px solid rgba(245,158,11,0.55);background:linear-gradient(135deg,#12182b,#0e1525,#1a1325);">
+      <div class="flex flex-wrap items-center justify-between gap-3" style="border-bottom:1px solid rgba(245,158,11,0.25);padding-bottom:0.75rem;margin-bottom:1rem;">
         <div>
-          <div class="flex items-center justify-between mb-4">
-            <span class="text-xs font-display uppercase tracking-widest text-orange-400 font-bold flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-orange-500 animate-pulse"></span>
-              Identificação do Guerreiro
-            </span>
-            <span id="save-indicator" class="text-[11px] text-emerald-400/90 font-medium">✓ Salvo automaticamente</span>
+          <span class="font-display" style="font-size:0.82rem;font-weight:800;color:#fbbf24;letter-spacing:0.06em;">
+            👑 ESCUDO DO MESTRE (GM GRID) • CONTROLE DE TURNOS & VILÕES
+          </span>
+          <p style="margin:4px 0 0;font-size:0.75rem;color:#94a3b8;">Apenas o Mestre visualiza este painel. Puxe ou tire combatentes da batalha, ordene iniciativa e controle vilões.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" onclick="promptChangeGmPin()" class="btn-sky">🔑 Alterar Senha</button>
+          <button type="button" onclick="addPresetEnemy()" class="btn-amber">+ Gerar Vilão Rápido</button>
+          <button type="button" onclick="lockGmScreen()" class="btn-rose">🔒 Bloquear & Ocultar</button>
+        </div>
+      </div>
+
+      <!-- GM Turn Order & Combat Roster Manager -->
+      <div class="card-dark" style="margin-bottom:1rem;border-color:rgba(249,115,22,0.45);">
+        <div class="flex flex-wrap items-center justify-between gap-2" style="margin-bottom:0.65rem;">
+          <span style="font-size:0.75rem;font-weight:800;color:#fb923c;text-transform:uppercase;">
+            ⚔️ Ordem de Turnos do Combate (Puxar / Tirar Lutadores) • <span id="gm-turn-active-label" style="color:#fcd34d;">Aguardando combatentes</span>
+          </span>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" onclick="pullCurrentPlayerToCombat()" class="btn-emerald">+ Puxar Jogador Atual</button>
+            <button type="button" onclick="rollAllCombatInitiatives()" class="btn-sky">🎲 Rolar & Ordenar Iniciativa</button>
+            <button type="button" onclick="advanceMasterTurn()" class="btn-orange">⏭️ Próximo Combatente</button>
+          </div>
+        </div>
+
+        <!-- Quick Add Custom Fighter to Combat -->
+        <form onsubmit="pullCustomFighterToCombat(event)" class="grid sm:grid-cols-12 gap-2" style="margin-bottom:0.65rem;">
+          <input id="combat-pull-name" type="text" required placeholder="Puxar personagem/NPC para luta..." class="sm:col-span-4" />
+          <select id="combat-pull-side" class="sm:col-span-2">
+            <option value="player">Aliado / Player</option>
+            <option value="enemy">Vilão / Inimigo</option>
+          </select>
+          <input id="combat-pull-pdl" type="number" min="1" required placeholder="PdL" class="sm:col-span-2 font-display" />
+          <input id="combat-pull-init" type="number" placeholder="Inic. (opcional)" class="sm:col-span-2" />
+          <button type="submit" class="sm:col-span-2 btn-amber">+ Puxar</button>
+        </form>
+
+        <!-- Active Combat Roster List -->
+        <div id="gm-combat-roster-list" style="display:flex;flex-direction:column;gap:0.4rem;">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- GM Grid Layout: 2 Columns -->
+      <div class="grid lg:grid-cols-12 gap-4">
+        <!-- Column 1: Enemy / NPC Tracker (6 cols) -->
+        <div class="lg:col-span-6 card-dark flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <span style="font-size:0.75rem;font-weight:800;color:#fb7185;text-transform:uppercase;">👾 Banco de Vilões & NPCs</span>
+            <span id="gm-enemy-count" style="font-size:0.72rem;color:#94a3b8;">0 cadastrados</span>
           </div>
 
-          <div class="space-y-3">
+          <form onsubmit="addGmEnemy(event)" class="grid sm:grid-cols-12 gap-2">
+            <input id="gm-enemy-name" type="text" required placeholder="Nome (ex.: Vegeta / Saibaiman)" class="sm:col-span-5" />
+            <input id="gm-enemy-pdl" type="number" min="1" required placeholder="PdL (ex.: 18000)" class="sm:col-span-3 font-display" />
+            <input id="gm-enemy-hp" type="number" min="1" required placeholder="PV (ex.: 60)" class="sm:col-span-2 font-display" />
+            <button type="submit" class="sm:col-span-2 btn-rose">+ Add</button>
+          </form>
+
+          <div id="gm-enemies-list" style="display:flex;flex-direction:column;gap:0.5rem;max-height:240px;overflow-y:auto;">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Column 2: Scene Environment & Quick GM Reference Tables (6 cols) -->
+        <div class="lg:col-span-6 flex flex-col gap-3">
+          <div class="card-dark flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span style="font-size:0.75rem;font-weight:800;color:#38bdf8;text-transform:uppercase;">🌍 Ambiente & Condições de Batalha</span>
+              <span id="gm-env-badge" style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:rgba(56,189,248,0.15);color:#7dd3fc;">Padrão (1G)</span>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-2">
+              <select id="gm-environment-select" onchange="updateGmEnvironment(this.value)">
+                <option value="normal">Planície / Arena Tenkaichi (Normal)</option>
+                <option value="lua_cheia">Noite de Lua Cheia (Ativa Oozaru 10x)</option>
+                <option value="gravidade_10x">Gravidade 10x (Planeta Sr. Kaioh • -2 VEL/AGI)</option>
+                <option value="gravidade_100x">Gravidade 100x (Nave Cápsula • Treino Extremo)</option>
+                <option value="namek_colapso">Namekusei em Colapso (5 Minutos • Crítico 19-20)</option>
+                <option value="sala_tempo">Sala do Tempo (1 Dia = 1 Ano • Foco +2 CON)</option>
+              </select>
+              <button type="button" onclick="rollGmSecretD20()" class="btn-sky">
+                🎲 Rolagem Oculta do Mestre (1d20)
+              </button>
+            </div>
+            <div id="gm-env-effect" style="font-size:0.75rem;color:#cbd5e1;">
+              Condições normais de combate. Sem penalidades ambientais.
+            </div>
+          </div>
+
+          <div class="card-dark flex flex-col gap-2">
+            <span style="font-size:0.75rem;font-weight:800;color:#fcd34d;text-transform:uppercase;">📋 Tabela Rápida do Mestre (CDs & Escala Z)</span>
+            <div class="grid grid-cols-2 gap-2" style="font-size:0.73rem;">
+              <div style="padding:0.5rem;border-radius:0.5rem;background:#0e1525;border:1px solid #1e293b;">
+                <strong style="color:#f1f5f9;display:block;margin-bottom:3px;">Dificuldades (CD d20)</strong>
+                <div style="color:#94a3b8;">Fácil: <strong style="color:#fff;">10</strong> • Média: <strong style="color:#fff;">14</strong></div>
+                <div style="color:#94a3b8;">Difícil: <strong style="color:#fcd34d;">18</strong> • Lendária: <strong style="color:#fb7185;">22+</strong></div>
+              </div>
+              <div style="padding:0.5rem;border-radius:0.5rem;background:#0e1525;border:1px solid #1e293b;">
+                <strong style="color:#f1f5f9;display:block;margin-bottom:3px;">Referência de PdL (DBZ)</strong>
+                <div style="color:#94a3b8;">Raditz: <strong style="color:#fcd34d;">1.500</strong> • Nappa: <strong style="color:#fcd34d;">4.000</strong></div>
+                <div style="color:#94a3b8;">Ginyu: <strong style="color:#fcd34d;">120k</strong> • Freeza: <strong style="color:#fb7185;">120M</strong></div>
+              </div>
+            </div>
+            <textarea id="gm-secret-notes" rows="2" placeholder="Anotações secretas do Mestre (planos dos vilões, turnos até reforços chegarem...)"
+              oninput="updateField('gmNotes', this.value)"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOP ROW: Character Identity + Power Level (PdL) Scouter Engine -->
+    <div class="grid lg:grid-cols-12 gap-6">
+
+      <!-- Character Identity Card (5 cols) -->
+      <section class="lg:col-span-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between" style="margin-bottom:0.85rem;">
+            <span class="font-display" style="font-size:0.75rem;font-weight:800;color:#fb923c;text-transform:uppercase;">
+              ● Identificação do Guerreiro
+            </span>
+            <span id="save-indicator" style="font-size:11px;color:#34d399;font-weight:600;">✓ Salvo automaticamente</span>
+          </div>
+
+          <div class="flex flex-col gap-3">
             <!-- Portrait + Name / Age / Height Row -->
-            <div class="flex flex-col sm:flex-row gap-3.5 items-start">
+            <div class="flex flex-wrap gap-3 items-start">
               <!-- Character Portrait Box -->
-              <div class="w-full sm:w-28 shrink-0 flex flex-col items-center gap-1.5">
-                <div class="relative w-28 h-28 rounded-2xl bg-[#070b14] border-2 border-orange-500/40 overflow-hidden flex items-center justify-center group shadow-inner">
-                  <img id="char-portrait-img" src="" alt="Retrato do Guerreiro" class="w-full h-full object-cover hidden" onerror="handlePortraitError()" />
-                  <div id="char-portrait-placeholder" class="flex flex-col items-center justify-center text-center p-2 text-slate-500">
-                    <svg class="w-8 h-8 text-slate-600 mb-1" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
-                    </svg>
-                    <span class="text-[10px] leading-tight">Sem Imagem</span>
-                  </div>
-                  <!-- Hover Controls Overlay -->
-                  <div class="absolute inset-0 bg-black/75 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1.5 p-1.5">
-                    <label class="w-full text-center px-2 py-1 rounded-lg bg-orange-500 hover:bg-orange-400 text-slate-950 font-bold text-[10px] cursor-pointer transition">
-                      📁 Enviar Foto
-                      <input type="file" id="portrait-file-input" accept="image/*" class="hidden" onchange="handlePortraitUpload(event)" />
-                    </label>
-                    <button type="button" onclick="togglePortraitUrlInput()" class="w-full px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 font-semibold text-[10px] border border-slate-600 transition">
-                      🔗 Colar URL
-                    </button>
+              <div style="width:110px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:6px;">
+                <div style="width:110px;height:110px;border-radius:14px;background:#070b14;border:2px solid rgba(249,115,22,0.45);overflow:hidden;display:flex;align-items:center;justify-content:center;">
+                  <img id="char-portrait-img" src="" alt="Retrato do Guerreiro" style="width:100%;height:100%;object-fit:cover;" class="hidden" onerror="handlePortraitError()" />
+                  <div id="char-portrait-placeholder" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px;color:#64748b;">
+                    <span style="font-size:1.5rem;">🥋</span>
+                    <span style="font-size:10px;">Sem Imagem</span>
                   </div>
                 </div>
-                <div class="flex items-center gap-1 w-28 justify-center">
-                  <label class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-300 cursor-pointer border border-slate-700" title="Carregar imagem do dispositivo">
+                <div class="flex items-center gap-1 justify-center">
+                  <label class="cursor-pointer" style="padding:2px 7px;font-size:10px;" title="Carregar imagem do dispositivo">
                     Foto
                     <input type="file" accept="image/*" class="hidden" onchange="handlePortraitUpload(event)" />
                   </label>
-                  <button type="button" onclick="togglePortraitUrlInput()" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-sky-300 border border-slate-700" title="Inserir link da imagem">
+                  <button type="button" onclick="togglePortraitUrlInput()" style="padding:2px 7px;font-size:10px;" class="btn-sky" title="Inserir link da imagem">
                     URL
                   </button>
-                  <button type="button" onclick="clearPortrait()" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-rose-950 text-[10px] text-slate-400 hover:text-rose-300 border border-slate-700" title="Remover imagem">
+                  <button type="button" onclick="clearPortrait()" style="padding:2px 6px;font-size:10px;" class="btn-rose" title="Remover imagem">
                     ✕
                   </button>
                 </div>
               </div>
 
               <!-- Name, Age & Height Fields -->
-              <div class="flex-1 w-full space-y-2.5">
+              <div style="flex:1;min-width:180px;display:flex;flex-direction:column;gap:0.65rem;">
                 <div>
-                  <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Nome do Guerreiro</label>
-                  <input id="char-name" type="text" placeholder="Ex.: Kakarotto / Cell / Guerreiro Z"
-                    class="w-full bg-[#070b14] border border-slate-700/80 focus:border-orange-500 focus:outline-none rounded-xl px-3.5 py-2 text-sm font-semibold text-white transition"
+                  <label style="display:block;font-size:11px;text-transform:uppercase;color:#94a3b8;margin-bottom:4px;">Nome do Guerreiro</label>
+                  <input id="char-name" type="text" placeholder="Ex.: Kakarotto / Cell / Guerreiro Z" style="width:100%;font-weight:700;"
                     oninput="updateField('name', this.value)" />
                 </div>
 
-                <div class="grid grid-cols-2 gap-2.5">
+                <div class="grid grid-cols-2 gap-2">
                   <div>
-                    <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Idade</label>
-                    <input id="char-age" type="text" placeholder="Ex.: 24 anos"
-                      class="w-full bg-[#070b14] border border-slate-700/80 focus:border-orange-500 focus:outline-none rounded-xl px-3 py-1.5 text-xs font-medium text-slate-100 transition"
+                    <label style="display:block;font-size:11px;text-transform:uppercase;color:#94a3b8;margin-bottom:4px;">Idade</label>
+                    <input id="char-age" type="text" placeholder="Ex.: 24 anos" style="width:100%;"
                       oninput="updateField('age', this.value)" />
                   </div>
                   <div>
-                    <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Altura</label>
-                    <input id="char-height" type="text" placeholder="Ex.: 1,85m / 2,13m"
-                      class="w-full bg-[#070b14] border border-slate-700/80 focus:border-orange-500 focus:outline-none rounded-xl px-3 py-1.5 text-xs font-medium text-slate-100 transition"
+                    <label style="display:block;font-size:11px;text-transform:uppercase;color:#94a3b8;margin-bottom:4px;">Altura</label>
+                    <input id="char-height" type="text" placeholder="Ex.: 1,85m" style="width:100%;"
                       oninput="updateField('height', this.value)" />
                   </div>
                 </div>
@@ -227,19 +512,15 @@
             </div>
 
             <!-- Collapsible Image URL Input -->
-            <div id="portrait-url-box" class="hidden bg-[#070b14] border border-sky-500/40 rounded-xl p-2.5 flex items-center gap-2">
-              <input id="portrait-url-field" type="url" placeholder="Cole a URL da imagem (https://...)"
-                class="flex-1 bg-[#0e1525] border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white focus:border-sky-400 focus:outline-none" />
-              <button type="button" onclick="applyPortraitUrl()" class="px-3 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition">
-                Aplicar
-              </button>
+            <div id="portrait-url-box" class="hidden card-dark flex items-center gap-2" style="border-color:rgba(56,189,248,0.45);">
+              <input id="portrait-url-field" type="url" placeholder="Cole a URL da imagem (https://...)" style="flex:1;" />
+              <button type="button" onclick="applyPortraitUrl()" class="btn-sky">Aplicar</button>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="grid sm:grid-cols-2 gap-3">
               <div>
-                <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Raça / Origem</label>
-                <select id="char-race" onchange="updateField('race', this.value)"
-                  class="w-full bg-[#070b14] border border-slate-700/80 focus:border-orange-500 focus:outline-none rounded-xl px-3 py-2 text-sm text-slate-100">
+                <label style="display:block;font-size:11px;text-transform:uppercase;color:#94a3b8;margin-bottom:4px;">Raça / Origem</label>
+                <select id="char-race" onchange="updateField('race', this.value)" style="width:100%;">
                   <option value="Saiyajin">Saiyajin (Zenkai)</option>
                   <option value="Terráqueo">Terráqueo (Técnica & Foco)</option>
                   <option value="Namekuseijin">Namekuseijin (Regeneração)</option>
@@ -251,48 +532,42 @@
                 </select>
               </div>
               <div>
-                <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Estilo de Luta</label>
-                <input id="char-style" type="text" placeholder="Ex.: Células Z / Escola Tartaruga"
-                  class="w-full bg-[#070b14] border border-slate-700/80 focus:border-orange-500 focus:outline-none rounded-xl px-3 py-2 text-sm text-slate-100"
+                <label style="display:block;font-size:11px;text-transform:uppercase;color:#94a3b8;margin-bottom:4px;">Estilo de Luta</label>
+                <input id="char-style" type="text" placeholder="Ex.: Escola Tartaruga" style="width:100%;"
                   oninput="updateField('style', this.value)" />
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Race Quick Passive Pill -->
-        <div id="race-passive-box" class="mt-4 p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-300 leading-relaxed">
+        <!-- Race Bonuses & Passives Box -->
+        <div id="race-passive-box" class="card-dark" style="margin-top:1rem;">
           <!-- Populated dynamically -->
         </div>
-      </div>
+      </section>
 
       <!-- Power Level (PdL) & Scouter Comparator Card (7 cols) -->
-      <div id="pdl-card" class="lg:col-span-7 bg-[#0e1525] border border-orange-500/30 rounded-2xl p-5 shadow-xl relative overflow-hidden">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <span class="text-xs font-display uppercase tracking-widest text-amber-400 font-bold flex items-center gap-2">
-            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-            </svg>
-            Medidor de Poder de Luta (PdL)
+      <section id="pdl-card" class="lg:col-span-7" style="border-color:rgba(249,115,22,0.4);">
+        <div class="flex flex-wrap items-center justify-between gap-2" style="margin-bottom:0.85rem;">
+          <span class="font-display" style="font-size:0.78rem;font-weight:800;color:#fbbf24;text-transform:uppercase;">
+            ⚡ Medidor de Poder de Luta (PdL)
           </span>
-          <span id="pdl-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+          <span id="pdl-status-badge" style="padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;background:#1e293b;color:#cbd5e1;">
             Aura Normal (1.0x)
           </span>
         </div>
 
-        <!-- Base PdL, Ki State, Transformation Multiplier -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+        <!-- Base PdL, Ki State, Racial Form & Universal Kaio-ken -->
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3" style="margin-bottom:0.85rem;">
           <div>
-            <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">PdL Base (Normal)</label>
-            <input id="pdl-base" type="number" min="1" step="100"
-              class="w-full bg-[#070b14] border border-slate-700 focus:border-amber-400 focus:outline-none rounded-xl px-3 py-2 font-display font-bold text-base text-amber-300"
+            <label style="display:block;font-size:11px;text-transform:uppercase;color:#94a3b8;margin-bottom:4px;">PdL Base (Normal)</label>
+            <input id="pdl-base" type="number" min="1" step="100" class="font-display" style="width:100%;font-weight:800;color:#fcd34d;"
               oninput="updatePdLBase(this.value)" />
           </div>
 
           <div>
-            <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Estado de Ki</label>
-            <select id="ki-state" onchange="updateKiState(this.value)"
-              class="w-full bg-[#070b14] border border-slate-700 focus:border-sky-400 focus:outline-none rounded-xl px-3 py-2 text-sm font-medium text-sky-300">
+            <label style="display:block;font-size:11px;text-transform:uppercase;color:#94a3b8;margin-bottom:4px;">Estado de Ki</label>
+            <select id="ki-state" onchange="updateKiState(this.value)" style="width:100%;color:#7dd3fc;">
               <option value="0.25">Suprimido (0.25x • Oculto)</option>
               <option value="1">Normal (1.0x • Padrão)</option>
               <option value="1.25">Elevado (1.25x • Aura Ativa)</option>
@@ -300,282 +575,483 @@
           </div>
 
           <div>
-            <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Forma / Multiplicador</label>
-            <select id="form-multiplier" onchange="updateFormMultiplier(this.value)"
-              class="w-full bg-[#070b14] border border-slate-700 focus:border-orange-500 focus:outline-none rounded-xl px-3 py-2 text-sm font-semibold text-orange-300">
-              <option value="1">Forma Base / Imperfeito (1x)</option>
+            <label style="display:block;font-size:11px;text-transform:uppercase;color:#94a3b8;margin-bottom:4px;">Forma Racial</label>
+            <select id="form-multiplier" onchange="updateFormMultiplier(this.value)" style="width:100%;color:#fdba74;font-weight:600;">
+              <!-- Populated dynamically by race -->
+            </select>
+          </div>
+
+          <div>
+            <label style="display:block;font-size:11px;text-transform:uppercase;color:#fb7185;margin-bottom:4px;">Kaio-ken Universal</label>
+            <select id="kaioken-multiplier" onchange="updateKaiokenMultiplier(this.value)" style="width:100%;color:#fda4af;font-weight:600;border-color:rgba(244,63,94,0.45);">
+              <option value="1">Desativado (1x)</option>
               <option value="2">Kaio-ken x2 (2x)</option>
               <option value="3">Kaio-ken x3 (3x)</option>
               <option value="4">Kaio-ken x4 (4x)</option>
-              <option value="10">Potencial Liberado / Oozaru (10x)</option>
-              <option value="25">Forma Semi-Perfeita (25x)</option>
-              <option value="50">Super Saiyajin / Forma Perfeita (50x)</option>
-              <option value="100">Super Saiyajin 2 / Super Perfeito (100x)</option>
-              <option value="custom">Personalizado...</option>
+              <option value="5">Kaio-ken x5 (5x)</option>
+              <option value="10">Kaio-ken x10 (10x)</option>
+              <option value="20">Kaio-ken x20 (20x)</option>
             </select>
           </div>
         </div>
 
-        <!-- Custom Multiplier Input (Hidden unless 'custom' selected) -->
-        <div id="custom-mult-row" class="hidden mb-4">
-          <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Multiplicador Personalizado (x)</label>
-          <input id="custom-mult-value" type="number" min="0.1" step="0.5" value="5"
-            class="w-full sm:w-48 bg-[#070b14] border border-orange-500/60 rounded-xl px-3 py-1.5 text-sm font-bold text-orange-300"
+        <!-- Custom Multiplier Input -->
+        <div id="custom-mult-row" class="hidden" style="margin-bottom:0.85rem;">
+          <label style="display:block;font-size:11px;text-transform:uppercase;color:#94a3b8;margin-bottom:4px;">Multiplicador Personalizado (x)</label>
+          <input id="custom-mult-value" type="number" min="0.1" step="0.5" value="5" style="width:180px;font-weight:700;color:#fdba74;"
             oninput="updateCustomMultiplier(this.value)" />
         </div>
 
-        <!-- Active PdL Readout + Opponent Scouter Comparison -->
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center bg-[#070b14]/90 border border-slate-800 rounded-2xl p-4">
-          <div class="md:col-span-5">
-            <div class="text-[11px] uppercase tracking-wider text-slate-400">PdL Atual em Combate</div>
-            <div id="pdl-current-display" class="font-display font-black text-2xl sm:text-3xl text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-orange-400 to-red-500 mt-0.5">
-              8.000
+        <!-- Zenkai Boost Panel -->
+        <div id="zenkai-panel" class="card-dark flex flex-wrap items-center justify-between gap-2" style="margin-bottom:0.85rem;background:rgba(120,53,15,0.2);border-color:rgba(245,158,11,0.45);">
+          <div>
+            <div style="font-size:11px;font-weight:800;color:#fcd34d;text-transform:uppercase;">
+              🔥 Acúmulo Zenkai (Cálculo Automático no PdL)
             </div>
-            <div id="pdl-formula-hint" class="text-[11px] text-slate-400 mt-1">
-              Base 8.000 × 1.0 (Ki) × 1x (Forma)
+            <div id="zenkai-info-text" style="font-size:0.75rem;color:#cbd5e1;margin-top:2px;">
+              0x Zenkai aplicado (+0% sobre PdL Base)
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="triggerZenkai(-1)" title="Remover 1 stack de Zenkai">-1</button>
+            <button type="button" onclick="triggerZenkai(1)" class="btn-orange">+ Ativar Zenkai (+25%)</button>
+          </div>
+        </div>
+
+        <!-- Race Quick Transformation Buttons -->
+        <div id="race-forms-panel" class="card-dark" style="margin-bottom:0.85rem;">
+          <div class="flex flex-wrap items-center justify-between gap-2" style="margin-bottom:0.5rem;">
+            <span id="race-forms-title" style="font-size:11px;font-weight:800;color:#fb923c;text-transform:uppercase;">
+              Transformações da Raça
+            </span>
+            <span id="active-form-note" style="font-size:11px;color:#94a3b8;">
+              Forma Base ativa (sem custo de PK)
+            </span>
+          </div>
+          <div id="race-forms-buttons" class="flex flex-wrap gap-1.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Active PdL Readout + Opponent Scouter Comparison -->
+        <div class="grid md:grid-cols-12 gap-4 items-center card-dark">
+          <div class="md:col-span-5">
+            <div style="font-size:11px;text-transform:uppercase;color:#94a3b8;">PdL Atual em Combate</div>
+            <div id="pdl-current-display" class="font-display" style="font-size:1.75rem;font-weight:900;color:#fbbf24;margin-top:4px;">
+              1.000
+            </div>
+            <div id="pdl-formula-hint" style="font-size:11px;color:#94a3b8;margin-top:4px;">
+              Base 1.000 × 1.0 (Ki) × 1x (Forma)
             </div>
           </div>
 
-          <div class="md:col-span-7 border-t md:border-t-0 md:border-l border-slate-800 pt-3 md:pt-0 md:pl-4">
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <label for="opponent-pdl" class="text-[11px] uppercase tracking-wider text-emerald-400 font-bold">
+          <div class="md:col-span-7" style="border-left:1px solid #1e293b;padding-left:1rem;">
+            <div class="flex items-center justify-between gap-2" style="margin-bottom:6px;">
+              <label for="opponent-pdl" style="font-size:11px;text-transform:uppercase;color:#34d399;font-weight:800;">
                 🎯 Rastreador: PdL do Oponente
               </label>
-              <span id="pdl-ratio-badge" class="font-display text-xs font-bold px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              <span id="pdl-ratio-badge" class="font-display" style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:6px;background:rgba(16,185,129,0.18);color:#6ee7b7;">
                 1.00x
               </span>
             </div>
-            <input id="opponent-pdl" type="number" min="1" step="100"
-              class="w-full bg-[#0e1525] border border-emerald-500/40 focus:border-emerald-400 focus:outline-none rounded-xl px-3 py-1.5 font-display font-bold text-sm text-emerald-300 mb-2"
+            <input id="opponent-pdl" type="number" min="1" step="100" class="font-display" style="width:100%;font-weight:800;color:#6ee7b7;margin-bottom:6px;"
               oninput="updateOpponentPdL(this.value)" />
-            <div id="pdl-tier-effect" class="text-xs leading-snug text-slate-200">
-              <!-- Populated dynamically with tactical PdL difference rule -->
+            <div id="pdl-tier-effect" style="font-size:0.75rem;color:#e2e8f0;">
+              <!-- Populated dynamically -->
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
 
     <!-- MIDDLE ROW: Vitals (PV & PK) + Derived Defenses & Quick Combat Rolls -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="grid lg:grid-cols-12 gap-6">
 
       <!-- Vitals: PV & PK Bars (6 cols) -->
-      <div class="lg:col-span-6 bg-[#0e1525] border border-slate-800/90 rounded-2xl p-5 shadow-xl space-y-5">
-        <div class="flex items-center justify-between">
-          <h2 class="text-xs font-display uppercase tracking-widest text-slate-300 font-bold">Recursos Vitais & Energia</h2>
-          <button onclick="useSenzuBean()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 transition flex items-center gap-1.5">
+      <section class="lg:col-span-6 flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-display" style="margin:0;font-size:0.78rem;font-weight:800;color:#cbd5e1;text-transform:uppercase;">Recursos Vitais & Energia</h2>
+          <button type="button" onclick="useSenzuBean()" class="btn-emerald">
             <span>🫘</span> Comer Semente dos Deuses (100%)
           </button>
         </div>
 
         <!-- PV (Hit Points) -->
-        <div class="bg-[#070b14] border border-slate-800 rounded-xl p-3.5">
-          <div class="flex items-center justify-between mb-2">
+        <div class="card-dark">
+          <div class="flex items-center justify-between" style="margin-bottom:8px;">
             <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-rose-400">Pontos de Vida (PV)</span>
-              <span class="text-[11px] text-slate-400 ml-2">(Base 20 + Mod. RES × 5)</span>
+              <span style="font-size:0.75rem;font-weight:800;color:#fb7185;text-transform:uppercase;">Pontos de Vida (PV)</span>
+              <span style="font-size:11px;color:#94a3b8;margin-left:6px;">(Base 20 + Mod. RES × 5)</span>
             </div>
-            <div class="font-display font-bold text-sm text-white">
-              <span id="pv-current">30</span> <span class="text-slate-500">/</span> <span id="pv-max">30</span>
+            <div class="font-display" style="font-weight:800;font-size:0.88rem;color:#fff;">
+              <span id="pv-current">20</span> <span style="color:#64748b;">/</span> <span id="pv-max">20</span>
             </div>
           </div>
-          <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden mb-3">
-            <div id="pv-bar" class="h-full bg-gradient-to-r from-rose-600 to-emerald-400 transition-all duration-300" style="width: 100%"></div>
+          <div style="width:100%;height:10px;background:#1e293b;border-radius:999px;overflow:hidden;margin-bottom:10px;">
+            <div id="pv-bar" style="height:100%;background:linear-gradient(90deg,#e11d48,#10b981);transition:width 0.3s;width:100%;"></div>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-1.5">
-              <button onclick="adjustResource('pv', -5)" class="px-2.5 py-1 rounded-lg bg-rose-950/80 hover:bg-rose-900 text-rose-300 text-xs font-bold border border-rose-800/50">-5</button>
-              <button onclick="adjustResource('pv', -1)" class="px-2.5 py-1 rounded-lg bg-rose-950/80 hover:bg-rose-900 text-rose-300 text-xs font-bold border border-rose-800/50">-1</button>
-              <button onclick="adjustResource('pv', 1)" class="px-2.5 py-1 rounded-lg bg-emerald-950/80 hover:bg-emerald-900 text-emerald-300 text-xs font-bold border border-emerald-800/50">+1</button>
-              <button onclick="adjustResource('pv', 5)" class="px-2.5 py-1 rounded-lg bg-emerald-950/80 hover:bg-emerald-900 text-emerald-300 text-xs font-bold border border-emerald-800/50">+5</button>
+              <button type="button" onclick="adjustResource('pv', -5)" class="btn-rose">-5</button>
+              <button type="button" onclick="adjustResource('pv', -1)" class="btn-rose">-1</button>
+              <button type="button" onclick="adjustResource('pv', 1)" class="btn-emerald">+1</button>
+              <button type="button" onclick="adjustResource('pv', 5)" class="btn-emerald">+5</button>
             </div>
-            <span class="text-[11px] text-slate-400">Sobreviver a 0 PV ativa <strong class="text-amber-300">Zenkai</strong></span>
+            <button type="button" onclick="triggerZenkai(1)" class="btn-amber" style="font-size:11px;">
+              Sobreviveu a 0 PV? Ativar Zenkai (+25%)
+            </button>
           </div>
         </div>
 
         <!-- PK (Ki Points) -->
-        <div class="bg-[#070b14] border border-slate-800 rounded-xl p-3.5">
-          <div class="flex items-center justify-between mb-2">
+        <div class="card-dark">
+          <div class="flex items-center justify-between" style="margin-bottom:8px;">
             <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Pontos de Ki (PK)</span>
-              <span class="text-[11px] text-slate-400 ml-2">(Base 15 + ESP × 5 + CON × 2)</span>
+              <span style="font-size:0.75rem;font-weight:800;color:#38bdf8;text-transform:uppercase;">Pontos de Ki (PK)</span>
+              <span style="font-size:11px;color:#94a3b8;margin-left:6px;">(Base 15 + ESP × 5 + CON × 2)</span>
             </div>
-            <div class="font-display font-bold text-sm text-white">
-              <span id="pk-current">29</span> <span class="text-slate-500">/</span> <span id="pk-max">29</span>
+            <div class="font-display" style="font-weight:800;font-size:0.88rem;color:#fff;">
+              <span id="pk-current">15</span> <span style="color:#64748b;">/</span> <span id="pk-max">15</span>
             </div>
           </div>
-          <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden mb-3">
-            <div id="pk-bar" class="h-full bg-gradient-to-r from-blue-600 via-sky-400 to-cyan-300 transition-all duration-300" style="width: 100%"></div>
+          <div style="width:100%;height:10px;background:#1e293b;border-radius:999px;overflow:hidden;margin-bottom:10px;">
+            <div id="pk-bar" style="height:100%;background:linear-gradient(90deg,#2563eb,#38bdf8,#67e8f9);transition:width 0.3s;width:100%;"></div>
           </div>
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5">
-              <button onclick="adjustResource('pk', -4)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-bold border border-slate-700">-4</button>
-              <button onclick="adjustResource('pk', -1)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-bold border border-slate-700">-1</button>
-              <button onclick="adjustResource('pk', 1)" class="px-2.5 py-1 rounded-lg bg-sky-950/80 hover:bg-sky-900 text-sky-300 text-xs font-bold border border-sky-800/60">+1 (Golpe)</button>
-              <button onclick="concentrateKi()" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-bold border border-amber-500/40">⚡ Concentrar (+1d6+CON)</button>
-            </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="adjustResource('pk', -4)">-4</button>
+            <button type="button" onclick="adjustResource('pk', -1)">-1</button>
+            <button type="button" onclick="adjustResource('pk', 1)" class="btn-sky">+1 (Golpe)</button>
+            <button type="button" onclick="concentrateKi()" class="btn-amber">⚡ Concentrar (+1d6+CON)</button>
           </div>
         </div>
-      </div>
+      </section>
 
       <!-- Derived Combat Stats & Quick Action Rolls (6 cols) -->
-      <div class="lg:col-span-6 bg-[#0e1525] border border-slate-800/90 rounded-2xl p-5 shadow-xl flex flex-col justify-between">
+      <section class="lg:col-span-6 flex flex-col justify-between">
         <div>
-          <h2 class="text-xs font-display uppercase tracking-widest text-slate-300 font-bold mb-4">Valores Derivados & Ações Rápidas (d20)</h2>
+          <h2 class="font-display" style="margin:0 0 1rem;font-size:0.78rem;font-weight:800;color:#cbd5e1;text-transform:uppercase;">Valores Derivados & Ações Rápidas (d20)</h2>
 
-          <div class="grid grid-cols-3 gap-3 mb-4">
-            <div class="bg-[#070b14] border border-slate-800 rounded-xl p-3 text-center">
-              <div class="text-[11px] uppercase tracking-wider text-slate-400">Defesa Física</div>
-              <div id="stat-def-phys" class="font-display font-black text-2xl text-white mt-1">12</div>
-              <div class="text-[10px] text-slate-500 mt-0.5">10 + AGI + Ajuste PdL</div>
+          <div class="grid grid-cols-3 gap-3" style="margin-bottom:1rem;">
+            <div class="card-dark" style="text-align:center;">
+              <div style="font-size:11px;text-transform:uppercase;color:#94a3b8;">Defesa Física</div>
+              <div id="stat-def-phys" class="font-display" style="font-size:1.5rem;font-weight:900;color:#fff;margin-top:4px;">10</div>
+              <div style="font-size:10px;color:#64748b;">10 + AGI + Ajuste PdL</div>
             </div>
 
-            <div class="bg-[#070b14] border border-slate-800 rounded-xl p-3 text-center">
-              <div class="text-[11px] uppercase tracking-wider text-slate-400">Defesa Ki</div>
-              <div id="stat-def-ki" class="font-display font-black text-2xl text-sky-300 mt-1">12</div>
-              <div class="text-[10px] text-slate-500 mt-0.5">10 + ESP + Ajuste PdL</div>
+            <div class="card-dark" style="text-align:center;">
+              <div style="font-size:11px;text-transform:uppercase;color:#94a3b8;">Defesa Ki</div>
+              <div id="stat-def-ki" class="font-display" style="font-size:1.5rem;font-weight:900;color:#7dd3fc;margin-top:4px;">10</div>
+              <div style="font-size:10px;color:#64748b;">10 + ESP + Ajuste PdL</div>
             </div>
 
-            <div class="bg-[#070b14] border border-slate-800 rounded-xl p-3 text-center">
-              <div class="text-[11px] uppercase tracking-wider text-slate-400">Iniciativa</div>
-              <div id="stat-initiative" class="font-display font-black text-2xl text-amber-300 mt-1">+3</div>
-              <div class="text-[10px] text-slate-500 mt-0.5">Mod. VEL + Mod. PER</div>
+            <div class="card-dark" style="text-align:center;">
+              <div style="font-size:11px;text-transform:uppercase;color:#94a3b8;">Iniciativa</div>
+              <div id="stat-initiative" class="font-display" style="font-size:1.5rem;font-weight:900;color:#fcd34d;margin-top:4px;">+0</div>
+              <div style="font-size:10px;color:#64748b;">Mod. VEL + Mod. PER</div>
             </div>
           </div>
         </div>
 
         <!-- Quick Combat Roll Buttons -->
-        <div class="space-y-2.5">
-          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Rolagens Diretas de Combate</div>
+        <div class="flex flex-col gap-2">
+          <div style="font-size:11px;text-transform:uppercase;color:#94a3b8;font-weight:700;">Rolagens Diretas de Combate</div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <button onclick="rollInitiative()" class="p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-left transition group">
-              <div class="text-xs font-bold text-amber-300 group-hover:translate-x-0.5 transition-transform">⚡ Iniciativa</div>
-              <div class="text-[10px] text-slate-400">1d20 + VEL + PER</div>
+            <button type="button" onclick="rollInitiative()" style="flex-direction:column;align-items:flex-start;padding:0.6rem;">
+              <span style="font-size:0.78rem;font-weight:700;color:#fcd34d;">⚡ Iniciativa</span>
+              <span style="font-size:10px;color:#94a3b8;">1d20 + VEL + PER</span>
             </button>
 
-            <button onclick="rollPhysicalAttack()" class="p-2.5 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/40 text-left transition group">
-              <div class="text-xs font-bold text-orange-300 group-hover:translate-x-0.5 transition-transform">👊 Golpe Físico</div>
-              <div class="text-[10px] text-slate-300">1d20 + FOR + PdL</div>
+            <button type="button" onclick="rollPhysicalAttack()" class="btn-amber" style="flex-direction:column;align-items:flex-start;padding:0.6rem;">
+              <span style="font-size:0.78rem;font-weight:700;color:#fdba74;">👊 Golpe Físico</span>
+              <span style="font-size:10px;color:#cbd5e1;">1d20 + FOR + PdL</span>
             </button>
 
-            <button onclick="rollKiAttack()" class="p-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-left transition group">
-              <div class="text-xs font-bold text-sky-300 group-hover:translate-x-0.5 transition-transform">🔥 Rajada de Ki</div>
-              <div class="text-[10px] text-slate-300">1d20 + ESP + PdL</div>
+            <button type="button" onclick="rollKiAttack()" class="btn-sky" style="flex-direction:column;align-items:flex-start;padding:0.6rem;">
+              <span style="font-size:0.78rem;font-weight:700;color:#7dd3fc;">🔥 Rajada de Ki</span>
+              <span style="font-size:10px;color:#cbd5e1;">1d20 + ESP + PdL</span>
             </button>
 
-            <button onclick="rollBeamClash()" class="p-2.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/40 text-left transition group">
-              <div class="text-xs font-bold text-purple-300 group-hover:translate-x-0.5 transition-transform">💥 Beam Clash</div>
-              <div class="text-[10px] text-slate-300">Disputa de Energia</div>
+            <button type="button" onclick="rollBeamClash()" style="flex-direction:column;align-items:flex-start;padding:0.6rem;background:rgba(168,85,247,0.18);border-color:rgba(168,85,247,0.45);">
+              <span style="font-size:0.78rem;font-weight:700;color:#d8b4fe;">💥 Beam Clash</span>
+              <span style="font-size:10px;color:#cbd5e1;">Disputa de Energia</span>
             </button>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
 
     <!-- ATTRIBUTES ROW: The 8 Core Attributes + Dice Roll Console -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="grid lg:grid-cols-12 gap-6">
 
       <!-- 8 Attributes Grid (8 cols) -->
-      <div class="lg:col-span-8 bg-[#0e1525] border border-slate-800/90 rounded-2xl p-5 shadow-xl">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <section class="lg:col-span-8">
+        <div class="flex flex-wrap items-center justify-between gap-2" style="margin-bottom:1rem;">
           <div>
-            <h2 class="text-xs font-display uppercase tracking-widest text-orange-400 font-bold">Os 8 Atributos do Guerreiro</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Clique no botão <strong class="text-slate-200">Rolar 1d20</strong> em qualquer atributo para testar na mesa.</p>
+            <h2 class="font-display" style="margin:0;font-size:0.78rem;font-weight:800;color:#fb923c;text-transform:uppercase;">Os 8 Atributos do Guerreiro</h2>
+            <p style="margin:4px 0 0;font-size:0.75rem;color:#94a3b8;">Atributos começam em <strong>0</strong>. Clique em <strong>🎲 d20</strong> em qualquer atributo para testar na mesa.</p>
           </div>
-          <div class="px-3 py-1 rounded-xl bg-[#070b14] border border-slate-800 text-xs text-slate-300">
-            Total Distribuído: <strong id="attr-points-total" class="font-display text-amber-400">96</strong> pts
+          <div class="card-dark" style="padding:0.35rem 0.75rem;font-size:0.75rem;">
+            Total Distribuído: <strong id="attr-points-total" class="font-display" style="color:#fbbf24;">0</strong> pts
           </div>
         </div>
 
         <div id="attributes-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <!-- Rendered by JS for all 8 attributes -->
         </div>
-      </div>
+      </section>
 
       <!-- Live Dice Roll Console & History (4 cols) -->
-      <div class="lg:col-span-4 bg-[#0e1525] border border-slate-800/90 rounded-2xl p-5 shadow-xl flex flex-col justify-between">
+      <section class="lg:col-span-4 flex flex-col justify-between">
         <div>
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-xs font-display uppercase tracking-widest text-sky-400 font-bold">Terminal de Rolagem d20</h2>
-            <button onclick="clearRollLog()" class="text-[11px] text-slate-400 hover:text-slate-200 transition">Limpar</button>
+          <div class="flex items-center justify-between" style="margin-bottom:0.75rem;">
+            <h2 class="font-display" style="margin:0;font-size:0.78rem;font-weight:800;color:#38bdf8;text-transform:uppercase;">Terminal de Rolagem d20</h2>
+            <button type="button" onclick="clearRollLog()" style="padding:2px 8px;font-size:11px;">Limpar</button>
           </div>
 
           <!-- Active Latest Roll Display -->
-          <div id="latest-roll-box" class="bg-[#070b14] border border-slate-800 rounded-2xl p-4 text-center mb-3 min-h-[118px] flex flex-col items-center justify-center">
-            <span class="text-xs text-slate-500">Nenhuma rolagem nesta sessão.<br/>Clique em um atributo ou ataque!</span>
+          <div id="latest-roll-box" class="card-dark flex flex-col items-center justify-center" style="text-align:center;min-height:110px;margin-bottom:0.75rem;">
+            <span style="font-size:0.75rem;color:#64748b;">Nenhuma rolagem nesta sessão.<br/>Clique em um atributo ou ataque!</span>
+          </div>
+
+          <!-- Common Polyhedral Dice Roller (d4, d6, d8, d10, d12, d20, d100) -->
+          <div class="card-dark flex flex-col gap-2" style="margin-bottom:0.75rem;">
+            <div class="flex items-center justify-between gap-2">
+              <span style="font-size:11px;text-transform:uppercase;font-weight:800;color:#fbbf24;">🎲 Dados Comuns</span>
+              <div class="flex items-center gap-1.5" style="font-size:11px;">
+                <label style="color:#94a3b8;">Qtd:</label>
+                <input id="custom-dice-qty" type="number" min="1" max="20" value="1" class="font-display" style="width:48px;padding:2px 4px;text-align:center;" />
+                <label style="color:#94a3b8;">Mod:</label>
+                <input id="custom-dice-mod" type="number" min="-50" max="100" value="0" class="font-display" style="width:52px;padding:2px 4px;text-align:center;color:#7dd3fc;" />
+              </div>
+            </div>
+            <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
+              <button type="button" onclick="rollCommonDice(4)" class="font-display" style="padding:5px 2px;">d4</button>
+              <button type="button" onclick="rollCommonDice(6)" class="font-display" style="padding:5px 2px;">d6</button>
+              <button type="button" onclick="rollCommonDice(8)" class="font-display" style="padding:5px 2px;">d8</button>
+              <button type="button" onclick="rollCommonDice(10)" class="font-display" style="padding:5px 2px;">d10</button>
+              <button type="button" onclick="rollCommonDice(12)" class="font-display" style="padding:5px 2px;">d12</button>
+              <button type="button" onclick="rollCommonDice(20)" class="font-display btn-amber" style="padding:5px 2px;">d20</button>
+              <button type="button" onclick="rollCommonDice(100)" class="font-display btn-sky" style="padding:5px 2px;">d100</button>
+            </div>
           </div>
         </div>
 
         <!-- Roll History List -->
         <div>
-          <div class="text-[11px] uppercase tracking-wider text-slate-500 mb-1.5">Histórico Recente</div>
-          <div id="roll-history" class="space-y-1.5 max-h-44 overflow-y-auto pr-1 text-xs">
+          <div style="font-size:11px;text-transform:uppercase;color:#64748b;margin-bottom:6px;">Histórico Recente</div>
+          <div id="roll-history" style="display:flex;flex-direction:column;gap:6px;max-height:160px;overflow-y:auto;">
             <!-- Populated dynamically -->
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- COMBAT SYSTEM ARENA SECTION -->
+    <section style="border-color:rgba(249,115,22,0.4);">
+      <div class="flex flex-wrap items-center justify-between gap-3" style="border-bottom:1px solid #1e293b;padding-bottom:0.75rem;margin-bottom:1rem;">
+        <div>
+          <h2 class="font-display" style="margin:0;font-size:0.78rem;font-weight:800;color:#fb923c;text-transform:uppercase;">
+            ⚔️ Sistema de Combate DBZ • Turnos, Reações & Dano por PdL
+          </h2>
+          <p style="margin:4px 0 0;font-size:0.75rem;color:#94a3b8;">Gerencie ações no turno, reações defensivas e rolagens de dano escaladas pela diferença de Poder de Luta.</p>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <div id="player-active-turn-pill" class="hidden" style="padding:4px 10px;border-radius:10px;background:rgba(16,185,129,0.18);border:1px solid rgba(16,185,129,0.45);font-size:11px;font-weight:700;color:#6ee7b7;">
+            Vez de: <span id="player-active-turn-name">-</span>
+          </div>
+          <div class="card-dark flex items-center gap-2" style="padding:4px 10px;">
+            <span style="font-size:11px;text-transform:uppercase;color:#94a3b8;">Turno Atual:</span>
+            <span id="combat-round-display" class="font-display" style="font-weight:900;font-size:0.88rem;color:#fbbf24;">1</span>
+          </div>
+          <button type="button" onclick="nextCombatTurn()" class="btn-orange">
+            ⏭️ Próximo Turno (Renovar Ações)
+          </button>
+          <button type="button" onclick="resetCombatEncounter()">
+            Reiniciar Luta
+          </button>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-5">
+        <!-- Action Economy & Reactive Defenses (6 cols) -->
+        <div class="lg:col-span-6 flex flex-col gap-3">
+          <div class="card-dark">
+            <div class="flex items-center justify-between" style="margin-bottom:8px;">
+              <span style="font-size:11px;text-transform:uppercase;font-weight:800;color:#cbd5e1;">Economia de Ações do Turno</span>
+              <span id="reactions-counter" style="font-size:11px;font-weight:700;color:#7dd3fc;">Reações: 1 / 1</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button type="button" id="act-standard-btn" onclick="toggleCombatAction('standard')">
+                ⚔️ Padrão
+              </button>
+              <button type="button" id="act-move-btn" onclick="toggleCombatAction('move')">
+                💨 Movimento
+              </button>
+              <button type="button" id="act-bonus-btn" onclick="toggleCombatAction('bonus')">
+                ⚡ Rápida
+              </button>
+              <button type="button" onclick="spendReaction()" class="btn-sky">
+                🛡️ -1 Reação
+              </button>
+            </div>
+          </div>
+
+          <div class="card-dark flex flex-col gap-2">
+            <div style="font-size:11px;text-transform:uppercase;font-weight:800;color:#38bdf8;">Manobras Reativas & Defensivas</div>
+            <div class="grid sm:grid-cols-3 gap-2">
+              <button type="button" onclick="combatDodge()" class="btn-emerald" style="flex-direction:column;align-items:flex-start;">
+                <span style="font-weight:700;">🌀 Esquiva</span>
+                <span style="font-size:10px;opacity:0.85;">1d20 + AGI + PdL</span>
+              </button>
+
+              <button type="button" onclick="combatKiGuard()" class="btn-sky" style="flex-direction:column;align-items:flex-start;">
+                <span style="font-weight:700;">🛡️ Guarda de Ki</span>
+                <span style="font-size:10px;opacity:0.85;">-2 PK • Reduz 1d10+RES</span>
+              </button>
+
+              <button type="button" onclick="combatZVanish()" style="flex-direction:column;align-items:flex-start;background:rgba(168,85,247,0.18);border-color:rgba(168,85,247,0.45);color:#d8b4fe;">
+                <span style="font-weight:700;">✨ Z-Vanish</span>
+                <span style="font-size:10px;opacity:0.85;">-2 PK • +2 Acerto</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Attack & Damage Calculator with PdL Multiplier (6 cols) -->
+        <div class="lg:col-span-6 card-dark flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between" style="margin-bottom:8px;">
+              <span style="font-size:11px;text-transform:uppercase;font-weight:800;color:#fb923c;">Rolagem de Dano & Combo (Com Escala de PdL)</span>
+              <span id="combat-dmg-scale-badge" style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:6px;background:#1e293b;color:#fcd34d;">
+                Escala PdL: 1.0x
+              </span>
+            </div>
+
+            <div class="grid sm:grid-cols-3 gap-2">
+              <button type="button" onclick="rollCombatDamage('light')" style="flex-direction:column;align-items:flex-start;">
+                <span style="font-weight:700;color:#fcd34d;">⚡ Combo Rápido</span>
+                <span style="font-size:10px;color:#94a3b8;">1d6 + VEL (0 PK)</span>
+              </button>
+
+              <button type="button" onclick="rollCombatDamage('heavy')" style="flex-direction:column;align-items:flex-start;">
+                <span style="font-weight:700;color:#fdba74;">💥 Golpe Pesado</span>
+                <span style="font-size:10px;color:#94a3b8;">1d10 + FOR (0 PK)</span>
+              </button>
+
+              <button type="button" onclick="rollCombatDamage('blast')" style="flex-direction:column;align-items:flex-start;">
+                <span style="font-weight:700;color:#7dd3fc;">🔥 Onda de Energia</span>
+                <span style="font-size:10px;color:#94a3b8;">2d10 + ESP (-3 PK)</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2" style="border-top:1px solid #1e293b;padding-top:0.65rem;">
+            <div class="flex items-center gap-2">
+              <span style="font-size:0.75rem;font-weight:700;color:#cbd5e1;">PV do Alvo:</span>
+              <input id="target-hp-input" type="number" min="0" value="40" class="font-display" style="width:76px;color:#fda4af;font-weight:800;"
+                oninput="updateTargetHp(this.value)" />
+            </div>
+            <button type="button" onclick="applyLastDamageToTarget()" class="btn-rose">
+              🎯 Aplicar Último Dano (<span id="last-dmg-preview">0</span>)
+            </button>
           </div>
         </div>
       </div>
     </section>
 
     <!-- BOTTOM ROW: Techniques Manager + Inventory & Arc Notes -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="grid lg:grid-cols-12 gap-6">
 
       <!-- Ki Techniques & Special Moves (7 cols) -->
-      <div class="lg:col-span-7 bg-[#0e1525] border border-slate-800/90 rounded-2xl p-5 shadow-xl">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <section class="lg:col-span-7">
+        <div class="flex flex-wrap items-center justify-between gap-2" style="margin-bottom:1rem;">
           <div>
-            <h2 class="text-xs font-display uppercase tracking-widest text-sky-400 font-bold">Técnicas de Ki & Golpes Assinados</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Usar uma técnica desconta automaticamente o custo de PK e rola o teste.</p>
+            <h2 class="font-display" style="margin:0;font-size:0.78rem;font-weight:800;color:#38bdf8;text-transform:uppercase;">Técnicas de Ki & Golpes Assinados</h2>
+            <p style="margin:4px 0 0;font-size:0.75rem;color:#94a3b8;">Disparar uma técnica desconta automaticamente o custo de PK e rola o ataque.</p>
           </div>
-          <button onclick="toggleNewTechniqueForm()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 transition">
+          <button type="button" onclick="toggleNewTechniqueForm()" class="btn-sky">
             + Nova Técnica
           </button>
         </div>
 
-        <!-- Add Technique Form -->
-        <form id="new-tech-form" onsubmit="addTechnique(event)" class="hidden bg-[#070b14] border border-sky-500/30 rounded-xl p-3.5 mb-4 space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <input id="tech-name" type="text" required placeholder="Nome (ex.: Kamehameha)"
-              class="bg-[#0e1525] border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none" />
-            <input id="tech-cost" type="number" min="0" max="100" required placeholder="Custo PK (ex.: 5)"
-              class="bg-[#0e1525] border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none" />
-            <select id="tech-attr" class="bg-[#0e1525] border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:border-sky-400 focus:outline-none">
+        <form id="new-tech-form" onsubmit="addTechnique(event)" class="hidden card-dark flex flex-col gap-2.5" style="margin-bottom:1rem;border-color:rgba(56,189,248,0.4);">
+          <div class="grid sm:grid-cols-3 gap-2">
+            <input id="tech-name" type="text" required placeholder="Nome (ex.: Kamehameha)" />
+            <input id="tech-cost" type="number" min="0" max="100" required placeholder="Custo PK (ex.: 5)" />
+            <select id="tech-attr">
               <option value="ESP">Atributo: ESP (Espírito)</option>
               <option value="CON">Atributo: CON (Concentração)</option>
               <option value="FOR">Atributo: FOR (Força)</option>
               <option value="VEL">Atributo: VEL (Velocidade)</option>
             </select>
           </div>
-          <div class="flex flex-col sm:flex-row gap-2.5">
-            <input id="tech-desc" type="text" required placeholder="Dano e Efeito (ex.: 4d10 + ESP de dano energético; permite Beam Clash)"
-              class="flex-1 bg-[#0e1525] border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none" />
-            <button type="submit" class="px-4 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition">
-              Salvar Técnica
-            </button>
+          <div class="flex flex-wrap gap-2">
+            <input id="tech-desc" type="text" required placeholder="Dano e Efeito (ex.: 4d10 + ESP de dano energético; permite Beam Clash)" style="flex:1;min-width:200px;" />
+            <button type="submit" class="btn-sky">Salvar Técnica</button>
           </div>
         </form>
 
-        <!-- Techniques List -->
-        <div id="techniques-list" class="space-y-2.5">
+        <div id="techniques-list" style="display:flex;flex-direction:column;gap:0.6rem;">
           <!-- Populated dynamically -->
         </div>
-      </div>
+      </section>
 
       <!-- Inventory & Zenkai / Campaign Notes (5 cols) -->
-      <div class="lg:col-span-5 bg-[#0e1525] border border-slate-800/90 rounded-2xl p-5 shadow-xl flex flex-col justify-between space-y-4">
+      <section class="lg:col-span-5 flex flex-col justify-between gap-4">
         <div>
-          <h2 class="text-xs font-display uppercase tracking-widest text-amber-400 font-bold mb-3">Equipamentos & Cápsulas</h2>
-          <textarea id="char-inventory" rows="4"
+          <h2 class="font-display" style="margin:0 0 0.65rem;font-size:0.78rem;font-weight:800;color:#fbbf24;text-transform:uppercase;">Equipamentos & Cápsulas</h2>
+          <textarea id="char-inventory" rows="4" style="width:100%;"
             placeholder="Ex.: Rastreador Modelo Antigo, 2x Sementes dos Deuses, Roupas Pesadas (100kg)..."
-            class="w-full bg-[#070b14] border border-slate-800 focus:border-amber-400 focus:outline-none rounded-xl p-3 text-xs text-slate-200 leading-relaxed"
             oninput="updateField('inventory', this.value)"></textarea>
         </div>
 
         <div>
-          <h2 class="text-xs font-display uppercase tracking-widest text-emerald-400 font-bold mb-3">Registro de Treino, Zenkai & Sagacidade</h2>
-          <textarea id="char-notes" rows="5"
+          <h2 class="font-display" style="margin:0 0 0.65rem;font-size:0.78rem;font-weight:800;color:#34d399;text-transform:uppercase;">Registro de Treino, Zenkai & Sagacidade</h2>
+          <textarea id="char-notes" rows="5" style="width:100%;"
             placeholder="Anote aqui marcos de treino na gravidade aumentada, ativações de Zenkai, rivais e desejos das Esferas do Dragão..."
-            class="w-full bg-[#070b14] border border-slate-800 focus:border-emerald-400 focus:outline-none rounded-xl p-3 text-xs text-slate-200 leading-relaxed"
             oninput="updateField('notes', this.value)"></textarea>
+        </div>
+      </section>
+    </div>
+
+    <!-- DRAGON BALL RADAR & WISH TRACKER SECTION -->
+    <section style="border-color:rgba(245,158,11,0.35);">
+      <div class="flex flex-wrap items-center justify-between gap-3" style="margin-bottom:1rem;">
+        <div>
+          <h2 class="font-display" style="margin:0;font-size:0.78rem;font-weight:800;color:#fbbf24;text-transform:uppercase;">
+            🐉 Radar do Dragão & Busca pelas Esferas
+          </h2>
+          <p style="margin:4px 0 0;font-size:0.75rem;color:#94a3b8;">Rastreie sinais com <strong>1d20 + PER</strong> ou marque as esferas encontradas pela equipe.</p>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <select id="dragon-set-type" onchange="changeDragonSet(this.value)" style="color:#fcd34d;">
+            <option value="terra">Esferas da Terra (Shenlong • 1 Desejo)</option>
+            <option value="namek">Esferas de Namekusei (Porunga • 3 Desejos)</option>
+          </select>
+          <button type="button" onclick="scanDragonBall()" class="btn-emerald">
+            📡 Rastrear Sinal (1d20 + PER)
+          </button>
+          <button type="button" id="summon-dragon-btn" onclick="summonDragon()" class="hidden btn-orange">
+            ✨ Invocar Dragão!
+          </button>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-4 items-center">
+        <div id="dragon-balls-grid" class="lg:col-span-7 grid grid-cols-4 sm:grid-cols-7 gap-2.5">
+          <!-- Rendered by JS -->
+        </div>
+
+        <div class="lg:col-span-5 card-dark flex flex-col gap-2">
+          <div class="flex items-center justify-between" style="font-size:0.78rem;">
+            <span style="color:#94a3b8;">Esferas Coletadas:</span>
+            <span id="dragon-balls-count" class="font-display" style="font-weight:800;color:#fbbf24;">0 / 7</span>
+          </div>
+          <div id="radar-scan-status" style="font-size:0.75rem;color:#6ee7b7;">
+            Clique em cada esfera para marcar/desmarcar ou use o Radar para procurar sinais no setor.
+          </div>
         </div>
       </div>
     </section>
@@ -583,40 +1059,37 @@
   </main>
 
   <!-- Rules Quick-Reference Modal -->
-  <div id="rules-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#0e1525] border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="font-display font-bold text-base text-orange-400">Guia Rápido: Sistema DBZ (Diferença de PdL + d20)</h3>
-        <button onclick="closeRulesModal()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+  <div id="rules-modal" class="hidden" style="position:fixed;inset:0;z-index:50;background:rgba(0,0,0,0.8);display:flex;align-items:center;justify-content:center;padding:1rem;">
+    <div style="background:#0e1525;border:1px solid #334155;border-radius:1rem;max-width:640px;width:100%;max-height:85vh;overflow-y:auto;padding:1.5rem;">
+      <div class="flex items-center justify-between" style="border-bottom:1px solid #1e293b;padding-bottom:0.75rem;margin-bottom:1rem;">
+        <h3 class="font-display" style="margin:0;font-size:0.95rem;font-weight:800;color:#fb923c;">Guia Rápido: Sistema DBZ (Diferença de PdL + d20)</h3>
+        <button type="button" onclick="closeRulesModal()">✕</button>
       </div>
 
-      <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
-        <div class="p-3 rounded-xl bg-[#070b14] border border-slate-800">
-          <strong class="text-amber-300 block mb-1">1. Tabela de Diferença de Poder de Luta (PdL Atacante ÷ PdL Defensor)</strong>
-          <ul class="list-disc pl-4 space-y-1">
-            <li><strong class="text-rose-400">Menor que 0,5x:</strong> Desvantagem Severa (-4 acerto físico, dano físico pela metade; técnicas de Ki só causam dano integral se perfurantes/concentradas).</li>
-            <li><strong class="text-amber-300">0,5x a 0,99x:</strong> Pressão Tática (-2 no acerto físico direto; exige técnica, flanqueamento ou mobilidade).</li>
-            <li><strong class="text-sky-300">1,0x a 1,99x:</strong> Combate Direto (+1 ou +2 no acerto/impacto para o maior PdL; luta franca).</li>
-            <li><strong class="text-emerald-400">2,0x ou mais:</strong> Domínio Esmagador (Vantagem nos ataques, ignora metade da redução de dano física e empurra o alvo).</li>
+      <div class="flex flex-col gap-3" style="font-size:0.78rem;color:#cbd5e1;">
+        <div class="card-dark">
+          <strong style="color:#fcd34d;display:block;margin-bottom:4px;">1. Tabela de Diferença de Poder de Luta (PdL Atacante ÷ PdL Defensor)</strong>
+          <ul style="margin:0;padding-left:1.25rem;">
+            <li><strong style="color:#fb7185;">Menor que 0,5x:</strong> Desvantagem Severa (-4 acerto físico, dano físico pela metade).</li>
+            <li><strong style="color:#fcd34d;">0,5x a 0,99x:</strong> Pressão Tática (-2 no acerto físico direto; exige técnica ou mobilidade).</li>
+            <li><strong style="color:#7dd3fc;">1,0x a 1,99x:</strong> Combate Direto (+1 ou +2 no acerto/impacto para o maior PdL).</li>
+            <li><strong style="color:#34d399;">2,0x ou mais:</strong> Domínio Esmagador (Vantagem nos ataques, ignora metade da redução de dano física).</li>
           </ul>
         </div>
 
-        <div class="p-3 rounded-xl bg-[#070b14] border border-slate-800">
-          <strong class="text-sky-300 block mb-1">2. Os 8 Atributos & Modificadores</strong>
-          <p>Cada atributo gera um modificador padrão <code class="text-amber-300">⌊(Valor - 10) / 2⌋</code>:</p>
-          <p class="mt-1"><strong>FOR</strong> (impacto físico), <strong>VEL</strong> (iniciativa e combos), <strong>AGI</strong> (esquiva e voo), <strong>RES</strong> (PV e aguentar pressão), <strong>ESP</strong> (reserva de PK e dano de Ki), <strong>CON</strong> (manter formas e carregar golpes), <strong>PER</strong> (sentir Ki/rastreador) e <strong>VON</strong> (resistir medo e ativar Zenkai).</p>
+        <div class="card-dark">
+          <strong style="color:#7dd3fc;display:block;margin-bottom:4px;">2. Os 8 Atributos (Escala Base 0)</strong>
+          <p style="margin:0;">Os 8 atributos começam em <strong>0</strong> e somam diretamente às rolagens: <strong>FOR</strong>, <strong>VEL</strong>, <strong>AGI</strong>, <strong>RES</strong>, <strong>ESP</strong>, <strong>CON</strong>, <strong>PER</strong> e <strong>VON</strong>.</p>
         </div>
 
-        <div class="p-3 rounded-xl bg-[#070b14] border border-slate-800">
-          <strong class="text-orange-300 block mb-1">3. Críticos e Choques de Poder (Beam Clash)</strong>
-          <p><strong>20 Natural:</strong> Explosão de Aura! Dobra os dados de dano e recupera <strong>+2 PK</strong>. <strong>1 Natural:</strong> Abertura na guarda (próximo ataque contra você tem Vantagem).</p>
+        <div class="card-dark">
+          <strong style="color:#fb923c;display:block;margin-bottom:4px;">3. Críticos, Kaio-ken Universal & Zenkai</strong>
+          <p style="margin:0;"><strong>20 Natural:</strong> Explosão de Aura (dano dobrado e recupera +2 PK). <strong>Kaio-ken Universal:</strong> Disponível para todas as raças (2x até 20x). <strong>Zenkai:</strong> +25% acumulativo no PdL Base ao sobreviver a ferimentos críticos.</p>
         </div>
       </div>
 
-      <div class="flex justify-end pt-2">
-        <button onclick="closeRulesModal()" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-bold text-xs transition">
-          Entendido, voltar à ficha
-        </button>
+      <div class="flex justify-end" style="margin-top:1rem;">
+        <button type="button" onclick="closeRulesModal()" class="btn-orange">Entendido, voltar à ficha</button>
       </div>
     </div>
   </div>
@@ -624,99 +1097,230 @@
   <script>
     // --- SYSTEM METADATA ---
     const ATTRIBUTE_DEFS = [
-      { key: 'FOR', name: 'Força', desc: 'Golpes pesados e agarrões', color: 'text-orange-400' },
-      { key: 'VEL', name: 'Velocidade', desc: 'Iniciativa e combos rápidos', color: 'text-amber-400' },
-      { key: 'AGI', name: 'Agilidade', desc: 'Esquiva e manobras aéreas', color: 'text-emerald-400' },
-      { key: 'RES', name: 'Resistência', desc: 'PV e absorção de impacto', color: 'text-rose-400' },
-      { key: 'ESP', name: 'Espírito', desc: 'PK e potência de técnicas', color: 'text-sky-400' },
-      { key: 'CON', name: 'Concentração', desc: 'Sustentar formas e carregar Ki', color: 'text-indigo-400' },
-      { key: 'PER', name: 'Percepção', desc: 'Leitura de Ki e rastreador', color: 'text-teal-400' },
-      { key: 'VON', name: 'Vontade', desc: 'Superação, medo e Zenkai', color: 'text-purple-400' },
+      { key: 'FOR', name: 'Força', desc: 'Golpes pesados e agarrões', color: '#fb923c' },
+      { key: 'VEL', name: 'Velocidade', desc: 'Iniciativa e combos rápidos', color: '#fbbf24' },
+      { key: 'AGI', name: 'Agilidade', desc: 'Esquiva e manobras aéreas', color: '#34d399' },
+      { key: 'RES', name: 'Resistência', desc: 'PV e absorção de impacto', color: '#fb7185' },
+      { key: 'ESP', name: 'Espírito', desc: 'PK e potência de técnicas', color: '#38bdf8' },
+      { key: 'CON', name: 'Concentração', desc: 'Sustentar formas e carregar Ki', color: '#818cf8' },
+      { key: 'PER', name: 'Percepção', desc: 'Leitura de Ki e rastreador', color: '#2dd4bf' },
+      { key: 'VON', name: 'Vontade', desc: 'Superação, medo e Zenkai', color: '#c084fc' },
     ];
 
-    const RACE_PASSIVES = {
-      'Saiyajin': '<strong>Passiva Saiyajin (Zenkai):</strong> Ao ser reduzido a 0 PV e sobreviver após descanso/Semente, aumenta permanentemente o PdL Base em +25% (1x por arco) e recebe Vantagem em testes de VON abaixo de 25% PV.',
-      'Terráqueo': '<strong>Passiva Terráqueo (Engenhosidade Marcial):</strong> Reduz o custo de PK de uma técnica pela metade (1x por combate) e recebe +2 em testes de CON para técnicas técnicas/perfurantes (ex.: Kienzan, Kikoho).',
-      'Namekuseijin': '<strong>Passiva Namekuseijin (Regeneração):</strong> Gastando 4 PK e uma ação rápida, recupera 1d8 + Mod. RES de PV. Possui +1,5m de alcance físico e Vantagem em PER auditiva.',
-      'Meio-Saiyajin': '<strong>Passiva Meio-Saiyajin (Explosão Emocional):</strong> Quando um aliado cai ou sofre crítico, pode ativar Fúria por 2 turnos, multiplicando o PdL Atual por 1,5x sem custo de PK.',
-      'Androide': '<strong>Passiva Androide (Reator Infinito):</strong> Seu PdL não é detectável por percepção de Ki comum. Regenera automaticamente 2 + Mod. CON de PK no início de todo turno.',
-      'Androide de Absorção': '<strong>Passiva Bio-Androide / Cell (Absorção & Núcleo):</strong> Drena bio-massa/energia ao acertar agarrões ou ataques críticos (recupera 1d6 PK e +10% PdL Base temporário). Possui <strong>Regeneração Celular</strong> (4 PK: cura 1d8 + RES PV), <strong>Zenkai</strong> ao sobreviver à destruição quase total e acesso às evoluções <em>Semi-Perfeita (25x)</em>, <em>Perfeita (50x)</em> e <em>Super Perfeita (100x)</em>.',
-      'Raça Freeza': '<strong>Passiva Raça Freeza (Mutação Natural):</strong> Sobrevive no vácuo espacial, possui resistência natural a dano de energia e pode suprimir o PdL para 0,1x sem gastar ação.',
-      'Majin': '<strong>Passiva Majin (Corpo Maleável):</strong> Reduz dano físico contundente em metade de RES (mín. 1) e pode copiar uma técnica observada em combate gastando +2 PK.'
+    const RACE_DETAILS = {
+      'Saiyajin': {
+        bonuses: '+2 FOR • +2 VON • +1 ESP',
+        passive: '<strong>Zenkai & Sangue Guerreiro:</strong> Ao ser reduzido a 0 PV e sobreviver após descanso/Semente, aumenta permanentemente o PdL Base em +25% (1x por arco) e recebe Vantagem em testes de VON abaixo de 25% PV.'
+      },
+      'Terráqueo': {
+        bonuses: '+2 CON • +2 PER • +1 AGI',
+        passive: '<strong>Engenhosidade Marcial:</strong> Reduz o custo de PK de uma técnica pela metade (1x por combate) e recebe +2 em testes de CON para técnicas técnicas/perfurantes (ex.: Kienzan, Kikoho).'
+      },
+      'Namekuseijin': {
+        bonuses: '+2 RES • +2 ESP • +1 PER',
+        passive: '<strong>Regeneração & Audição Aguçada:</strong> Gastando 4 PK e uma ação rápida, recupera 1d8 + Mod. RES de PV. Possui +1,5m de alcance físico e Vantagem em PER auditiva.'
+      },
+      'Meio-Saiyajin': {
+        bonuses: '+2 ESP • +2 VON • +1 VEL',
+        passive: '<strong>Explosão Emocional:</strong> Quando um aliado cai ou sofre crítico, pode ativar Fúria por 2 turnos, multiplicando o PdL Atual por 1,5x sem custo de PK.'
+      },
+      'Androide': {
+        bonuses: '+2 RES • +2 VEL • +1 CON',
+        passive: '<strong>Reator Infinito:</strong> Seu PdL não é detectável por percepção de Ki comum. Regenera automaticamente 2 + Mod. CON de PK no início de todo turno.'
+      },
+      'Androide de Absorção': {
+        bonuses: '+2 ESP • +2 RES • +1 FOR',
+        passive: '<strong>Absorção & Células Z:</strong> Drena bio-massa/energia ao acertar agarrões ou ataques críticos (recupera 1d6 PK e +10% PdL Base temporário). Possui <em>Regeneração Celular</em> (4 PK: cura 1d8 + RES PV) e <em>Zenkai</em>.'
+      },
+      'Raça Freeza': {
+        bonuses: '+2 VEL • +2 AGI • +1 ESP',
+        passive: '<strong>Mutação Natural:</strong> Sobrevive no vácuo espacial, possui resistência natural a dano de energia e pode suprimir o PdL para 0,1x sem gastar ação.'
+      },
+      'Majin': {
+        bonuses: '+2 RES • +2 CON • +1 VON',
+        passive: '<strong>Corpo Maleável & Mimetismo:</strong> Reduz dano físico contundente em metade de RES (mín. 1) e pode copiar uma técnica observada em combate gastando +2 PK.'
+      }
     };
 
-    const STORAGE_KEY = 'dbz_rpg_sheet_v1';
+    const RACE_TRANSFORMATIONS = {
+      'Saiyajin': [
+        { id: 'base', name: 'Forma Base', mult: 1, note: 'Forma natural (0 PK/turno)' },
+        { id: 'oozaru', name: 'Oozaru', mult: 10, note: 'Lua Cheia/Blutz • Tamanho Enorme (+4 FOR)' },
+        { id: 'fssj', name: 'Falso SSJ', mult: 25, note: 'Custo: 5 PK/turno • Fúria instável' },
+        { id: 'ssj1', name: 'Super Saiyajin 1', mult: 50, note: 'Custo: 4 PK/turno • Aura Dourada' },
+        { id: 'ssjg2', name: 'SSJ Grau 2', mult: 65, note: 'Custo: 6 PK/turno • +2 FOR, -1 AGI' },
+        { id: 'ssjg3', name: 'SSJ Grau 3', mult: 85, note: 'Custo: 8 PK/turno • +4 FOR, -3 VEL/AGI' },
+        { id: 'ssj2', name: 'Super Saiyajin 2', mult: 100, note: 'Custo: 8 PK/turno • Raios de Ki (+2 VEL)' },
+        { id: 'ssj3', name: 'Super Saiyajin 3', mult: 400, note: 'Custo: 15 PK/turno • Dreno extremo de energia' }
+      ],
+      'Meio-Saiyajin': [
+        { id: 'base', name: 'Forma Base', mult: 1, note: 'Forma natural (0 PK/turno)' },
+        { id: 'furia', name: 'Explosão de Fúria', mult: 1.5, note: 'Passiva racial • 2 turnos sem custo' },
+        { id: 'oozaru', name: 'Oozaru', mult: 10, note: 'Lua Cheia • Tamanho Enorme' },
+        { id: 'ssj1', name: 'Super Saiyajin 1', mult: 50, note: 'Custo: 4 PK/turno • Aura Dourada' },
+        { id: 'ssj2', name: 'Super Saiyajin 2', mult: 100, note: 'Custo: 7 PK/turno • Pico de fúria e raios' },
+        { id: 'mistico', name: 'Potencial Místico', mult: 250, note: 'Custo: 3 PK/turno • Poder máximo sem desgaste' }
+      ],
+      'Raça Freeza': [
+        { id: 'minima', name: 'Forma Mínima (1ª)', mult: 0.25, note: 'Contenção máxima (0 PK/turno)' },
+        { id: 'forma2', name: 'Forma 2', mult: 0.5, note: 'Contenção média • +2 FOR e tamanho' },
+        { id: 'forma3', name: 'Forma 3', mult: 0.75, note: 'Contenção leve • +2 VEL em rajadas' },
+        { id: 'base', name: 'Base (Forma Verdadeira)', mult: 1, note: '100% do poder natural sem restrição' },
+        { id: 'full100', name: '100% Poder Máximo', mult: 1.5, note: 'Custo: 5 PK/turno • Musculatura máxima' },
+        { id: 'super', name: 'Forma Super (Evolução)', mult: 50, note: 'Custo: 6 PK/turno • Aura Dourada/Superior' }
+      ],
+      'Androide de Absorção': [
+        { id: 'base', name: 'Forma Imperfeita', mult: 1, note: 'Forma inicial de caça e absorção' },
+        { id: 'semiperfeita', name: 'Forma Semi-Perfeita', mult: 25, note: 'Após absorver 1 Androide • +3 FOR' },
+        { id: 'perfeita', name: 'Forma Perfeita', mult: 50, note: 'Corpo completo • Regeneração aprimorada' },
+        { id: 'superperfeita', name: 'Super Perfeito', mult: 100, note: 'Zenkai + Núcleo intacto • Raios de Ki' }
+      ],
+      'Namekuseijin': [
+        { id: 'base', name: 'Forma Base', mult: 1, note: 'Forma natural (0 PK/turno)' },
+        { id: 'potencial', name: 'Liberação de Potencial', mult: 3, note: 'Custo: 2 PK/turno • Controle de Ki elevado' },
+        { id: 'gigante', name: 'Forma Gigante', mult: 8, note: 'Custo: 3 PK/turno • Alcance +3m e +3 FOR' },
+        { id: 'assimilacao', name: 'Assimilação Namek', mult: 35, note: 'Fusão permanente com guerreiro Namek' },
+        { id: 'ancestral', name: 'Despertar Ancestral', mult: 120, note: 'Custo: 6 PK/turno • Poder oculto liberado' }
+      ],
+      'Terráqueo': [
+        { id: 'base', name: 'Forma Base', mult: 1, note: 'Forma natural (0 PK/turno)' },
+        { id: 'musculatura', name: 'Musculatura Máxima', mult: 3, note: 'Custo: 2 PK/turno • +3 FOR, -1 AGI' },
+        { id: 'semego', name: 'Estado Sem Ego', mult: 25, note: 'Custo: 4 PK/turno • Foco e precisão absolutos' }
+      ],
+      'Androide': [
+        { id: 'base', name: 'Modo Padrão', mult: 1, note: 'Reator infinito ativo (0 PK/turno)' },
+        { id: 'sobrecarga', name: 'Saída Máxima do Reator', mult: 15, note: 'Aumenta saída de energia sem desgaste de PK' },
+        { id: 'superandroide', name: 'Super Androide (Fusão)', mult: 60, note: 'Absorção de peças/núcleo de outro androide' }
+      ],
+      'Majin': [
+        { id: 'base', name: 'Forma Base', mult: 1, note: 'Corpo maleável (0 PK/turno)' },
+        { id: 'furiavapor', name: 'Fúria de Vapor', mult: 12, note: 'Custo: 3 PK/turno • +2 FOR e +2 RES' },
+        { id: 'supermajin', name: 'Super Majin', mult: 45, note: 'Custo: 5 PK/turno • Absorção de guerreiro' },
+        { id: 'pura', name: 'Forma Pura (Kid Majin)', mult: 90, note: 'Custo: 7 PK/turno • Regeneração extrema' }
+      ]
+    };
 
-    // --- DEFAULT CHARACTER STATE ---
-    const defaultState = {
-      name: 'Gohan (Saga Saiyajin / Namek)',
-      age: '11 anos',
-      height: '1,45m',
-      portrait: '',
-      race: 'Meio-Saiyajin',
-      style: 'Estilo Demoníaco (Piccolo)',
-      pdlBase: 8000,
-      kiState: 1,
-      formMultiplier: '1',
-      customMultiplier: 5,
-      opponentPdl: 8000,
-      attributes: {
-        FOR: 13,
-        VEL: 14,
-        AGI: 13,
-        RES: 12,
-        ESP: 15,
-        CON: 13,
-        PER: 12,
-        VON: 14
+    const GM_ENVIRONMENTS = {
+      normal: {
+        badge: 'Padrão (1G)',
+        desc: 'Condições normais de combate. Sem penalidades ambientais.'
       },
-      pvCurrent: 25,
-      pkCurrent: 27,
+      lua_cheia: {
+        badge: 'Lua Cheia (17M Blutz)',
+        desc: 'Saiyajins com cauda podem se transformar em Oozaru (10x PdL)!'
+      },
+      gravidade_10x: {
+        badge: 'Gravidade 10x',
+        desc: 'Guerreiros não adaptados sofrem -2 em VEL e AGI, mas ganham +50% de progresso em treino.'
+      },
+      gravidade_100x: {
+        badge: 'Gravidade 100x',
+        desc: 'Teste de RES (CD 16) por turno para não ficar exausto. Treino intenso multiplica ganhos de PdL.'
+      },
+      namek_colapso: {
+        badge: 'Planeta em Colapso',
+        desc: 'Erupções e raios no campo! Margem de crítico expandida para 19–20 pela tensão extrema.'
+      },
+      sala_tempo: {
+        badge: 'Sala do Tempo',
+        desc: 'Ar rarefeito e temperaturas extremas. Concede +2 em testes de CON e acelera domínio de formas.'
+      }
+    };
+
+    const STORAGE_KEY = 'dbz_rpg_sheet_v7';
+
+    const defaultState = {
+      name: 'Guerreiro Z',
+      age: '18 anos',
+      height: '1,78m',
+      portrait: '',
+      race: 'Saiyajin',
+      style: 'Escola Tartaruga',
+      pdlBase: 1000,
+      zenkaiCount: 0,
+      kiState: 1,
+      kaiokenMult: 1,
+      formId: 'base',
+      customMultiplier: 5,
+      opponentPdl: 1000,
+      attributes: {
+        FOR: 0,
+        VEL: 0,
+        AGI: 0,
+        RES: 0,
+        ESP: 0,
+        CON: 0,
+        PER: 0,
+        VON: 0
+      },
+      pvCurrent: 20,
+      pkCurrent: 15,
+      combatRound: 1,
+      combatActions: {
+        standard: true,
+        move: true,
+        bonus: true,
+        reactions: 1
+      },
+      targetHp: 40,
+      lastRolledDamage: 0,
+      gmPin: '1234',
+      gmUnlocked: false,
+      gmEnvironment: 'normal',
+      gmNotes: '',
+      combatRoster: [],
+      activeTurnIndex: 0,
+      gmEnemies: [
+        { id: 'e1', name: 'Saibaiman', pdl: 1200, hp: 22, maxHp: 22 },
+        { id: 'e2', name: 'Nappa (Elite)', pdl: 4000, hp: 55, maxHp: 55 }
+      ],
+      dragonSet: 'terra',
+      dragonBalls: [false, false, false, false, false, false, false],
       techniques: [
         {
           id: 't1',
-          name: 'Masenko',
-          cost: 4,
+          name: 'Kamehameha',
+          cost: 5,
           attr: 'ESP',
-          desc: '3d10 + ESP de dano energético rápido em linha; ganha +2 no acerto se usado após Concentrar.'
+          desc: '4d10 + ESP de dano energético; permite disputar Choque de Poderes (Beam Clash) com +2.'
         },
         {
           id: 't2',
-          name: 'Kamehameha Carregado',
-          cost: 7,
-          attr: 'CON',
-          desc: '5d10 + ESP de dano massivo; permite disputar Choque de Poderes (Beam Clash) com +2.'
-        },
-        {
-          id: 't3',
           name: 'Zanzoken (Imagem Residual)',
           cost: 2,
           attr: 'AGI',
           desc: 'Reação: ganha +4 na Defesa Física contra um ataque corpo a corpo e reposiciona 6m.'
         }
       ],
-      inventory: '• Rastreador Verde (Alcance 10km)\n• 2x Sementes dos Deuses\n• Traje de Treino Pesado',
-      notes: '• Sobreviveu ao treinamento rigoroso nas montanhas.\n• Meta: Dominar controle de Ki sob pressão antes do próximo oponente de elite.',
+      inventory: '• Rastreador\n• 2x Sementes dos Deuses\n• Roupas Pesadas de Treino',
+      notes: '• Meta: Dominar as transformações da raça e elevar o PdL Base.',
       rollHistory: []
     };
 
     let state = loadState();
 
-    // --- STATE PERSISTENCE ---
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(defaultState);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
         const parsed = JSON.parse(raw);
-        return { ...structuredClone(defaultState), ...parsed };
+        const merged = Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed);
+        merged.attributes = Object.assign({}, defaultState.attributes, parsed.attributes || {});
+        // Always start locked so players cannot immediately peek at GM screen
+        merged.gmUnlocked = false;
+        if (!Array.isArray(merged.dragonBalls) || merged.dragonBalls.length !== 7) {
+          merged.dragonBalls = [false, false, false, false, false, false, false];
+        }
+        return merged;
       } catch (e) {
-        return structuredClone(defaultState);
+        return JSON.parse(JSON.stringify(defaultState));
       }
     }
 
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const toSave = Object.assign({}, state, { gmUnlocked: false });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
         const indicator = document.getElementById('save-indicator');
         if (indicator) {
           indicator.textContent = '✓ Salvo agora';
@@ -725,31 +1329,56 @@
           }, 1200);
         }
       } catch (e) {
-        console.warn('Erro ao salvar no localStorage', e);
+        // Ignora bloqueio de storage em preview sandboxed
       }
     }
 
-    // --- MATH & SYSTEM CALCULATIONS ---
     function getModifier(val) {
-      return Math.floor((Number(val || 10) - 10) / 2);
+      return Number(val) || 0;
     }
 
     function formatMod(mod) {
       return mod >= 0 ? `+${mod}` : `${mod}`;
     }
 
-    function getActiveFormMult() {
-      if (state.formMultiplier === 'custom') {
-        return Math.max(0.1, Number(state.customMultiplier) || 1);
+    function getRaceForms() {
+      return RACE_TRANSFORMATIONS[state.race] || RACE_TRANSFORMATIONS['Saiyajin'];
+    }
+
+    function getActiveFormObj() {
+      if (state.formId === 'custom') {
+        const m = Math.max(0.1, Number(state.customMultiplier) || 1);
+        return { id: 'custom', name: 'Personalizado', mult: m, note: 'Multiplicador customizado pelo jogador' };
       }
-      return Math.max(0.1, Number(state.formMultiplier) || 1);
+      const forms = getRaceForms();
+      return forms.find(f => f.id === state.formId) || forms[0];
+    }
+
+    function getActiveFormMult() {
+      return getActiveFormObj().mult;
+    }
+
+    function hasZenkaiTrait() {
+      return ['Saiyajin', 'Meio-Saiyajin', 'Androide de Absorção'].includes(state.race);
+    }
+
+    function getZenkaiMultiplier() {
+      if (!hasZenkaiTrait()) return 1;
+      const count = Math.max(0, Number(state.zenkaiCount) || 0);
+      return Math.pow(1.25, count);
+    }
+
+    function getEffectiveBasePdL() {
+      const base = Math.max(1, Number(state.pdlBase) || 1);
+      return Math.round(base * getZenkaiMultiplier());
     }
 
     function getCurrentPdL() {
-      const base = Math.max(1, Number(state.pdlBase) || 1);
+      const effectiveBase = getEffectiveBasePdL();
       const kiMult = Number(state.kiState) || 1;
+      const kaiokenMult = Math.max(1, Number(state.kaiokenMult) || 1);
       const formMult = getActiveFormMult();
-      return Math.round(base * kiMult * formMult);
+      return Math.round(effectiveBase * kiMult * kaiokenMult * formMult);
     }
 
     function getPdLComparison() {
@@ -762,16 +1391,14 @@
           ratio,
           tierName: 'Desvantagem Severa',
           pdlRollMod: -4,
-          badgeClass: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
-          desc: '<strong>Desvantagem Severa (&lt;0,5x):</strong> -4 no acerto físico e dano físico pela metade. Técnicas de Ki só causam dano integral se forem perfurantes/concentradas.'
+          desc: '<strong style="color:#fb7185;">Desvantagem Severa (&lt;0,5x):</strong> -4 no acerto físico e dano físico pela metade. Técnicas de Ki só causam dano integral se perfurantes/concentradas.'
         };
       } else if (ratio < 1.0) {
         return {
           ratio,
           tierName: 'Pressão Tática',
           pdlRollMod: -2,
-          badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
-          desc: '<strong>Pressão Tática (0,5x a 0,99x):</strong> -2 no acerto físico direto. Use técnicas especiais, mobilidade ou eleve seu Ki para abrir brechas.'
+          desc: '<strong style="color:#fcd34d;">Pressão Tática (0,5x a 0,99x):</strong> -2 no acerto físico direto. Use técnicas especiais, mobilidade ou eleve seu Ki para abrir brechas.'
         };
       } else if (ratio < 2.0) {
         const bonus = ratio >= 1.4 ? 2 : 1;
@@ -779,16 +1406,14 @@
           ratio,
           tierName: 'Combate Direto',
           pdlRollMod: bonus,
-          badgeClass: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
-          desc: `<strong>Combate Direto (1,0x a 1,99x):</strong> Luta franca! Você recebe <strong>+${bonus}</strong> no acerto e impacto pela vantagem de Poder de Luta.`
+          desc: `<strong style="color:#7dd3fc;">Combate Direto (1,0x a 1,99x):</strong> Luta franca! Você recebe <strong>+${bonus}</strong> no acerto e impacto pela vantagem de Poder de Luta.`
         };
       } else {
         return {
           ratio,
           tierName: 'Domínio Esmagador',
           pdlRollMod: 4,
-          badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
-          desc: '<strong>Domínio Esmagador (≥2,0x):</strong> Você tem <strong>Vantagem (2d20)</strong> nos ataques, ignora metade da redução de dano física e empurra o alvo a cada golpe!'
+          desc: '<strong style="color:#34d399;">Domínio Esmagador (≥2,0x):</strong> Você tem <strong>Vantagem (2d20)</strong> nos ataques, ignora metade da redução de dano física e empurra o alvo a cada golpe!'
         };
       }
     }
@@ -826,23 +1451,47 @@
 
     // --- UI RENDERING ---
     function renderAll() {
-      // Identity fields
       document.getElementById('char-name').value = state.name || '';
       document.getElementById('char-age').value = state.age || '';
       document.getElementById('char-height').value = state.height || '';
       document.getElementById('char-race').value = state.race;
-      document.getElementById('char-style').value = state.style;
-      document.getElementById('race-passive-box').innerHTML = RACE_PASSIVES[state.race] || '';
+      document.getElementById('char-style').value = state.style || '';
+
+      const raceInfo = RACE_DETAILS[state.race] || RACE_DETAILS['Saiyajin'];
+      document.getElementById('race-passive-box').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-1.5" style="padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid #1e293b;">
+          <span style="font-size:11px;text-transform:uppercase;font-weight:800;color:#fb923c;">O que a Raça Ganha</span>
+          <span class="font-display" style="padding:2px 8px;border-radius:6px;background:rgba(249,115,22,0.18);color:#fdba74;font-weight:700;font-size:11px;">
+            ${raceInfo.bonuses}
+          </span>
+        </div>
+        <div style="font-size:0.75rem;color:#cbd5e1;">${raceInfo.passive}</div>
+      `;
+
       renderPortrait();
 
-      // PdL fields
       document.getElementById('pdl-base').value = state.pdlBase;
       document.getElementById('ki-state').value = String(state.kiState);
-      document.getElementById('form-multiplier').value = state.formMultiplier;
+      document.getElementById('kaioken-multiplier').value = String(state.kaiokenMult || 1);
       document.getElementById('opponent-pdl').value = state.opponentPdl;
 
+      renderRaceTransformations();
+
+      // Zenkai panel
+      const zenkaiPanel = document.getElementById('zenkai-panel');
+      if (hasZenkaiTrait()) {
+        zenkaiPanel.classList.remove('hidden');
+        const zCount = Math.max(0, Number(state.zenkaiCount) || 0);
+        const zMult = getZenkaiMultiplier();
+        const effBase = getEffectiveBasePdL();
+        document.getElementById('zenkai-info-text').innerHTML =
+          `<strong>${zCount}x Zenkai</strong> ativo (${zMult.toFixed(2)}x) → PdL Base Efetivo: <strong style="color:#fcd34d;">${effBase.toLocaleString('pt-BR')}</strong>`;
+      } else {
+        zenkaiPanel.classList.add('hidden');
+      }
+
       const customRow = document.getElementById('custom-mult-row');
-      if (state.formMultiplier === 'custom') {
+      if (state.formId === 'custom') {
         customRow.classList.remove('hidden');
         document.getElementById('custom-mult-value').value = state.customMultiplier;
       } else {
@@ -850,34 +1499,40 @@
       }
 
       const currentPdL = getCurrentPdL();
-      const formMult = getActiveFormMult();
-      document.getElementById('pdl-current-display').textContent = currentPdL.toLocaleString('pt-BR');
-      document.getElementById('pdl-formula-hint').textContent =
-        `Base ${Number(state.pdlBase).toLocaleString('pt-BR')} × ${state.kiState}x (Ki) × ${formMult}x (Forma)`;
+      const activeForm = getActiveFormObj();
+      const kaiokenMult = Math.max(1, Number(state.kaiokenMult) || 1);
+      const effBase = getEffectiveBasePdL();
 
-      // Aura visual highlight when transformed or elevated
+      document.getElementById('pdl-current-display').textContent = currentPdL.toLocaleString('pt-BR');
+      const kkText = kaiokenMult > 1 ? ` × ${kaiokenMult}x (Kaio-ken)` : '';
+      document.getElementById('pdl-formula-hint').textContent =
+        `Base ${effBase.toLocaleString('pt-BR')} × ${state.kiState}x (Ki) × ${activeForm.mult}x (${activeForm.name})${kkText}`;
+
       const pdlCard = document.getElementById('pdl-card');
       const statusBadge = document.getElementById('pdl-status-badge');
-      if (formMult > 1 || Number(state.kiState) > 1) {
+      if (activeForm.mult > 1 || kaiokenMult > 1 || Number(state.kiState) > 1) {
         pdlCard.classList.add('aura-active');
-        statusBadge.textContent = formMult > 1 ? `Transformado (${formMult}x)` : 'Ki Elevado (1.25x)';
-        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-500/25 text-orange-300 border border-orange-400/50';
+        const labels = [];
+        if (activeForm.mult !== 1) labels.push(`${activeForm.name} (${activeForm.mult}x)`);
+        if (kaiokenMult > 1) labels.push(`Kaio-ken x${kaiokenMult}`);
+        if (labels.length === 0) labels.push('Ki Elevado (1.25x)');
+        statusBadge.textContent = labels.join(' + ');
+        statusBadge.style.background = 'rgba(249,115,22,0.25)';
+        statusBadge.style.color = '#fdba74';
       } else {
         pdlCard.classList.remove('aura-active');
         statusBadge.textContent = Number(state.kiState) < 1 ? 'Ki Suprimido (0.25x)' : 'Aura Normal (1.0x)';
-        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700';
+        statusBadge.style.background = '#1e293b';
+        statusBadge.style.color = '#cbd5e1';
       }
 
-      // PdL Comparator
       const derived = getDerivedStats();
       const ratioBadge = document.getElementById('pdl-ratio-badge');
       ratioBadge.textContent = `${derived.comp.ratio.toFixed(2)}x`;
-      ratioBadge.className = `font-display text-xs font-bold px-2 py-0.5 rounded-lg border ${derived.comp.badgeClass}`;
       document.getElementById('pdl-tier-effect').innerHTML = derived.comp.desc;
 
-      // Vitals (clamp current values to max)
-      state.pvCurrent = Math.min(state.pvCurrent, derived.pvMax);
-      state.pkCurrent = Math.min(state.pkCurrent, derived.pkMax);
+      state.pvCurrent = Math.max(0, Math.min(Number(state.pvCurrent ?? derived.pvMax), derived.pvMax));
+      state.pkCurrent = Math.max(0, Math.min(Number(state.pkCurrent ?? derived.pkMax), derived.pkMax));
 
       document.getElementById('pv-current').textContent = state.pvCurrent;
       document.getElementById('pv-max').textContent = derived.pvMax;
@@ -889,52 +1544,183 @@
       const pkPct = Math.max(0, Math.min(100, (state.pkCurrent / derived.pkMax) * 100));
       document.getElementById('pk-bar').style.width = `${pkPct}%`;
 
-      // Derived Combat Stats
       document.getElementById('stat-def-phys').textContent = derived.defPhys;
       document.getElementById('stat-def-ki').textContent = derived.defKi;
       document.getElementById('stat-initiative').textContent = formatMod(derived.initiative);
 
-      // Render 8 Attributes
       renderAttributes(derived.mods);
-
-      // Render Techniques
+      renderCombatPanel(derived);
+      renderGmScreen();
       renderTechniques();
+      renderDragonBalls();
 
-      // Inventory & Notes
-      document.getElementById('char-inventory').value = state.inventory;
-      document.getElementById('char-notes').value = state.notes;
+      document.getElementById('char-inventory').value = state.inventory || '';
+      document.getElementById('char-notes').value = state.notes || '';
 
-      // Roll History
       renderRollHistory();
+    }
+
+    function getMaxReactions(derived) {
+      return Math.max(1, 1 + Math.floor(Math.max(0, derived.mods.AGI) / 2));
+    }
+
+    function renderCombatPanel(derived) {
+      const roundEl = document.getElementById('combat-round-display');
+      if (roundEl) roundEl.textContent = state.combatRound || 1;
+
+      const roster = Array.isArray(state.combatRoster) ? state.combatRoster : [];
+      const activePill = document.getElementById('player-active-turn-pill');
+      const activeNameEl = document.getElementById('player-active-turn-name');
+      if (activePill && activeNameEl) {
+        if (roster.length > 0) {
+          const idx = Math.max(0, Math.min(roster.length - 1, Number(state.activeTurnIndex) || 0));
+          activeNameEl.textContent = roster[idx].name;
+          activePill.classList.remove('hidden');
+        } else {
+          activePill.classList.add('hidden');
+        }
+      }
+
+      if (!state.combatActions) {
+        state.combatActions = { standard: true, move: true, bonus: true, reactions: getMaxReactions(derived) };
+      }
+      const maxReact = getMaxReactions(derived);
+      const curReact = Math.max(0, Math.min(maxReact, Number(state.combatActions.reactions ?? maxReact)));
+      state.combatActions.reactions = curReact;
+
+      const reactEl = document.getElementById('reactions-counter');
+      if (reactEl) reactEl.textContent = `Reações: ${curReact} / ${maxReact}`;
+
+      const actionMap = [
+        { id: 'act-standard-btn', key: 'standard', label: '⚔️ Padrão' },
+        { id: 'act-move-btn', key: 'move', label: '💨 Movimento' },
+        { id: 'act-bonus-btn', key: 'bonus', label: '⚡ Rápida' }
+      ];
+      actionMap.forEach(item => {
+        const btn = document.getElementById(item.id);
+        if (!btn) return;
+        const avail = Boolean(state.combatActions[item.key]);
+        btn.textContent = avail ? item.label : `✓ ${item.label.replace(/^[^\s]+\s/, '')}`;
+        btn.className = avail ? 'btn-emerald' : '';
+        if (!avail) {
+          btn.style.opacity = '0.45';
+          btn.style.textDecoration = 'line-through';
+        } else {
+          btn.style.opacity = '1';
+          btn.style.textDecoration = 'none';
+        }
+      });
+
+      const scaleBadge = document.getElementById('combat-dmg-scale-badge');
+      if (scaleBadge) {
+        const r = derived.comp.ratio;
+        const multLabel = r < 0.5 ? '0.5x (PdL Inferior)' : r >= 2.0 ? '1.5x (Domínio PdL)' : '1.0x (Equilibrado)';
+        scaleBadge.textContent = `Escala PdL: ${multLabel}`;
+      }
+
+      const targetInput = document.getElementById('target-hp-input');
+      if (targetInput) targetInput.value = Number(state.targetHp ?? 40);
+
+      const lastDmgEl = document.getElementById('last-dmg-preview');
+      if (lastDmgEl) lastDmgEl.textContent = Number(state.lastRolledDamage || 0);
+    }
+
+    function renderRaceTransformations() {
+      const forms = getRaceForms();
+      const activeForm = getActiveFormObj();
+
+      const select = document.getElementById('form-multiplier');
+      if (select) {
+        select.innerHTML = forms.map(f =>
+          `<option value="${f.id}">${f.name} (${f.mult}x)</option>`
+        ).join('') + `<option value="custom">Personalizado...</option>`;
+        select.value = activeForm.id;
+      }
+
+      const titleEl = document.getElementById('race-forms-title');
+      if (titleEl) titleEl.textContent = `Transformações • ${state.race}`;
+
+      const noteEl = document.getElementById('active-form-note');
+      if (noteEl) noteEl.textContent = activeForm.note;
+
+      const btnsEl = document.getElementById('race-forms-buttons');
+      if (btnsEl) {
+        btnsEl.innerHTML = forms.map(f => {
+          const isActive = f.id === activeForm.id;
+          return `
+            <button type="button" onclick="selectRaceForm('${f.id}')" class="${isActive ? 'btn-orange' : ''}" style="font-size:11px;padding:4px 9px;">
+              ${f.name} (${f.mult}x)
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderDragonBalls() {
+      const setSelect = document.getElementById('dragon-set-type');
+      if (setSelect) setSelect.value = state.dragonSet || 'terra';
+
+      const grid = document.getElementById('dragon-balls-grid');
+      if (!grid) return;
+
+      const balls = Array.isArray(state.dragonBalls) ? state.dragonBalls : [false, false, false, false, false, false, false];
+      const collectedCount = balls.filter(Boolean).length;
+
+      grid.innerHTML = balls.map((collected, idx) => {
+        const stars = idx + 1;
+        return `
+          <button type="button" onclick="toggleDragonBall(${idx})"
+            class="${collected ? 'btn-amber' : ''}"
+            style="flex-direction:column;padding:0.55rem;opacity:${collected ? '1' : '0.6'};"
+            title="${collected ? 'Esfera coletada! Clique para desmarcar' : 'Clique para marcar como encontrada'}">
+            <div class="font-display" style="width:30px;height:30px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;background:${collected ? 'linear-gradient(135deg,#fde047,#f97316)' : '#1e293b'};color:${collected ? '#7f1d1d' : '#94a3b8'};">
+              ${stars}★
+            </div>
+            <span style="font-size:10px;">${collected ? 'Obtida' : 'Faltando'}</span>
+          </button>
+        `;
+      }).join('');
+
+      const countEl = document.getElementById('dragon-balls-count');
+      if (countEl) countEl.textContent = `${collectedCount} / 7`;
+
+      const summonBtn = document.getElementById('summon-dragon-btn');
+      if (summonBtn) {
+        if (collectedCount === 7) {
+          summonBtn.classList.remove('hidden');
+        } else {
+          summonBtn.classList.add('hidden');
+        }
+      }
     }
 
     function renderAttributes(mods) {
       const grid = document.getElementById('attributes-grid');
+      if (!grid) return;
       let totalPoints = 0;
 
       grid.innerHTML = ATTRIBUTE_DEFS.map(attr => {
-        const val = Number(state.attributes[attr.key]) || 10;
+        const val = Number(state.attributes[attr.key]) || 0;
         totalPoints += val;
         const mod = mods[attr.key];
         return `
-          <div class="bg-[#070b14] border border-slate-800 hover:border-slate-700 rounded-xl p-3 flex flex-col justify-between transition">
-            <div class="flex items-center justify-between mb-1">
-              <span class="font-display font-extrabold text-sm ${attr.color}">${attr.key}</span>
-              <span class="px-2 py-0.5 rounded-md bg-slate-800 font-display font-bold text-xs text-white">
+          <div class="card-dark flex flex-col justify-between">
+            <div class="flex items-center justify-between" style="margin-bottom:4px;">
+              <span class="font-display" style="font-weight:800;font-size:0.85rem;color:${attr.color};">${attr.key}</span>
+              <span class="font-display" style="padding:2px 7px;border-radius:6px;background:#1e293b;font-weight:800;font-size:11px;color:#fff;">
                 ${formatMod(mod)}
               </span>
             </div>
-            <div class="text-[11px] font-semibold text-slate-200">${attr.name}</div>
-            <div class="text-[10px] text-slate-500 mb-2.5 leading-tight">${attr.desc}</div>
+            <div style="font-size:11px;font-weight:700;color:#e2e8f0;">${attr.name}</div>
+            <div style="font-size:10px;color:#64748b;margin-bottom:8px;">${attr.desc}</div>
 
-            <div class="flex items-center justify-between gap-1.5 mt-auto">
-              <div class="flex items-center bg-[#0e1525] border border-slate-700/80 rounded-lg overflow-hidden">
-                <button onclick="changeAttribute('${attr.key}', -1)" class="px-2 py-1 text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800">-</button>
-                <span class="px-2 text-xs font-display font-bold text-white">${val}</span>
-                <button onclick="changeAttribute('${attr.key}', 1)" class="px-2 py-1 text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800">+</button>
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center" style="background:#0e1525;border:1px solid #334155;border-radius:8px;overflow:hidden;">
+                <button type="button" onclick="changeAttribute('${attr.key}', -1)" style="border:none;border-radius:0;padding:3px 7px;">-</button>
+                <span class="font-display" style="padding:0 6px;font-size:12px;font-weight:800;color:#fff;">${val}</span>
+                <button type="button" onclick="changeAttribute('${attr.key}', 1)" style="border:none;border-radius:0;padding:3px 7px;">+</button>
               </div>
-              <button onclick="rollAttribute('${attr.key}')" title="Rolar 1d20 + ${attr.key}"
-                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-orange-500 hover:text-slate-950 text-orange-300 font-bold text-[11px] transition">
+              <button type="button" onclick="rollAttribute('${attr.key}')" class="btn-amber" style="padding:3px 8px;font-size:11px;" title="Rolar 1d20 + ${attr.key}">
                 🎲 d20
               </button>
             </div>
@@ -942,38 +1728,38 @@
         `;
       }).join('');
 
-      document.getElementById('attr-points-total').textContent = totalPoints;
+      const totalEl = document.getElementById('attr-points-total');
+      if (totalEl) totalEl.textContent = totalPoints;
     }
 
     function renderTechniques() {
       const list = document.getElementById('techniques-list');
+      if (!list) return;
       if (!state.techniques || state.techniques.length === 0) {
-        list.innerHTML = `<div class="text-xs text-slate-500 bg-[#070b14] border border-slate-800 rounded-xl p-4 text-center">Nenhuma técnica cadastrada. Clique em <strong>+ Nova Técnica</strong> para criar seus golpes!</div>`;
+        list.innerHTML = `<div class="card-dark" style="text-align:center;font-size:0.75rem;color:#64748b;">Nenhuma técnica cadastrada. Clique em <strong>+ Nova Técnica</strong> para criar seus golpes!</div>`;
         return;
       }
 
       list.innerHTML = state.techniques.map(tech => `
-        <div class="bg-[#070b14] border border-slate-800 hover:border-sky-500/40 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
-          <div class="space-y-1">
+        <div class="card-dark flex flex-wrap items-center justify-between gap-3">
+          <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="font-bold text-sm text-white">${escapeHTML(tech.name)}</span>
-              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+              <span style="font-weight:700;font-size:0.85rem;color:#fff;">${escapeHTML(tech.name)}</span>
+              <span style="padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700;background:rgba(56,189,248,0.18);color:#7dd3fc;">
                 ${tech.cost} PK
               </span>
-              <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-800 text-slate-300">
+              <span style="padding:2px 7px;border-radius:6px;font-size:11px;background:#1e293b;color:#cbd5e1;">
                 Base: ${tech.attr}
               </span>
             </div>
-            <p class="text-xs text-slate-400">${escapeHTML(tech.desc)}</p>
+            <p style="margin:4px 0 0;font-size:0.75rem;color:#94a3b8;">${escapeHTML(tech.desc)}</p>
           </div>
 
-          <div class="flex items-center gap-2 shrink-0">
-            <button onclick="useTechnique('${tech.id}')"
-              class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-xs shadow-md shadow-sky-500/20 transition">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="useTechnique('${tech.id}')" class="btn-sky">
               ⚡ Disparar
             </button>
-            <button onclick="deleteTechnique('${tech.id}')" title="Remover técnica"
-              class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-rose-950 text-slate-400 hover:text-rose-400 text-xs transition">
+            <button type="button" onclick="deleteTechnique('${tech.id}')" class="btn-rose" title="Remover técnica">
               ✕
             </button>
           </div>
@@ -981,10 +1767,10 @@
       `).join('');
     }
 
-    // --- INTERACTIVE MUTATORS ---
     function renderPortrait() {
       const img = document.getElementById('char-portrait-img');
       const placeholder = document.getElementById('char-portrait-placeholder');
+      if (!img || !placeholder) return;
       if (state.portrait && state.portrait.trim() !== '') {
         img.src = state.portrait;
         img.classList.remove('hidden');
@@ -1017,6 +1803,7 @@
 
     function togglePortraitUrlInput() {
       const box = document.getElementById('portrait-url-box');
+      if (!box) return;
       box.classList.toggle('hidden');
       if (!box.classList.contains('hidden')) {
         const input = document.getElementById('portrait-url-field');
@@ -1038,8 +1825,8 @@
     function handlePortraitError() {
       const img = document.getElementById('char-portrait-img');
       const placeholder = document.getElementById('char-portrait-placeholder');
-      img.classList.add('hidden');
-      placeholder.classList.remove('hidden');
+      if (img) img.classList.add('hidden');
+      if (placeholder) placeholder.classList.remove('hidden');
     }
 
     function clearPortrait() {
@@ -1051,10 +1838,13 @@
 
     function updateField(field, value) {
       state[field] = value;
-      saveState();
       if (field === 'race') {
-        document.getElementById('race-passive-box').innerHTML = RACE_PASSIVES[value] || '';
+        state.formId = 'base';
+        saveState();
+        renderAll();
+        return;
       }
+      saveState();
     }
 
     function updatePdLBase(val) {
@@ -1069,10 +1859,20 @@
       renderAll();
     }
 
-    function updateFormMultiplier(val) {
-      state.formMultiplier = val;
+    function updateKaiokenMultiplier(val) {
+      state.kaiokenMult = Math.max(1, Number(val) || 1);
       saveState();
       renderAll();
+    }
+
+    function selectRaceForm(formId) {
+      state.formId = formId;
+      saveState();
+      renderAll();
+    }
+
+    function updateFormMultiplier(val) {
+      selectRaceForm(val);
     }
 
     function updateCustomMultiplier(val) {
@@ -1088,19 +1888,33 @@
     }
 
     function changeAttribute(key, delta) {
-      const current = Number(state.attributes[key]) || 10;
-      const next = Math.max(1, Math.min(30, current + delta));
+      const current = Number(state.attributes[key]) || 0;
+      const next = Math.max(-5, Math.min(20, current + delta));
       state.attributes[key] = next;
       saveState();
       renderAll();
     }
 
+    function triggerZenkai(delta) {
+      if (!hasZenkaiTrait()) {
+        showToast('Apenas Saiyajins, Meio-Saiyajins e Androides de Absorção possuem Zenkai.', 'info');
+        return;
+      }
+      const current = Math.max(0, Number(state.zenkaiCount) || 0);
+      state.zenkaiCount = Math.max(0, Math.min(20, current + delta));
+      saveState();
+      renderAll();
+      if (delta > 0) {
+        showToast(`🔥 Zenkai ativado! PdL Base multiplicado para ${getEffectiveBasePdL().toLocaleString('pt-BR')}!`, 'success');
+      }
+    }
+
     function adjustResource(type, delta) {
       const derived = getDerivedStats();
       if (type === 'pv') {
-        state.pvCurrent = Math.max(0, Math.min(derived.pvMax, state.pvCurrent + delta));
+        state.pvCurrent = Math.max(0, Math.min(derived.pvMax, Number(state.pvCurrent) + delta));
       } else if (type === 'pk') {
-        state.pkCurrent = Math.max(0, Math.min(derived.pkMax, state.pkCurrent + delta));
+        state.pkCurrent = Math.max(0, Math.min(derived.pkMax, Number(state.pkCurrent) + delta));
       }
       saveState();
       renderAll();
@@ -1112,30 +1926,627 @@
       state.pkCurrent = derived.pkMax;
       saveState();
       renderAll();
-      showToast('🫘 Semente dos Deuses consumida! PV e PK totalmente restaurados.', 'success');
+      showToast('🫘 Semente dos Deuses consumida! PV e PK 100% restaurados.', 'success');
     }
 
     function concentrateKi() {
       const derived = getDerivedStats();
       const d6 = Math.floor(Math.random() * 6) + 1;
       const gain = Math.max(1, d6 + derived.mods.CON);
-      state.pkCurrent = Math.min(derived.pkMax, state.pkCurrent + gain);
+      state.pkCurrent = Math.min(derived.pkMax, Number(state.pkCurrent) + gain);
       saveState();
       renderAll();
       pushRollResult({
-        title: '⚡ Concentrar Aura',
+        title: '⚡ Concentrar Ki',
         d20: d6,
         total: gain,
         formula: `1d6 (${d6}) + CON (${formatMod(derived.mods.CON)})`,
         tag: `+${gain} PK Recuperados`,
-        isCrit: false,
+        isCrit: d6 === 6,
         isFail: false
       });
     }
 
-    // --- DICE ROLLER ENGINE ---
+    // --- GM SCREEN (ESCUDO DO MESTRE) ACCESS & COMBAT ROSTER ---
+    function handleGmButtonClick() {
+      if (state.gmUnlocked) {
+        lockGmScreen();
+        return;
+      }
+      const authBar = document.getElementById('gm-auth-bar');
+      if (authBar) {
+        authBar.classList.toggle('hidden');
+        if (!authBar.classList.contains('hidden')) {
+          const pinInput = document.getElementById('gm-pin-input');
+          if (pinInput) {
+            pinInput.value = '';
+            pinInput.focus();
+          }
+        }
+      }
+    }
+
+    function closeGmAuthBar() {
+      const authBar = document.getElementById('gm-auth-bar');
+      if (authBar) authBar.classList.add('hidden');
+    }
+
+    function unlockGmScreen(e) {
+      e.preventDefault();
+      const pinInput = document.getElementById('gm-pin-input');
+      const entered = (pinInput ? pinInput.value : '').trim();
+      const expected = String(state.gmPin || '1234');
+      if (entered !== expected) {
+        showToast('❌ Senha do Mestre incorreta! (Padrão: 1234)', 'error');
+        return;
+      }
+      state.gmUnlocked = true;
+      closeGmAuthBar();
+      renderGmScreen();
+      showToast('👑 Escudo do Mestre desbloqueado!', 'success');
+    }
+
+    function lockGmScreen() {
+      state.gmUnlocked = false;
+      closeGmAuthBar();
+      renderGmScreen();
+      showToast('🔒 Escudo do Mestre bloqueado e ocultado.', 'info');
+    }
+
+    function promptChangeGmPin() {
+      const container = document.getElementById('toast-container');
+      const box = document.createElement('div');
+      box.className = 'card-dark flex flex-col gap-2';
+      box.style.pointerEvents = 'auto';
+      box.style.borderColor = 'rgba(56,189,248,0.6)';
+      box.innerHTML = `
+        <div style="font-weight:700;color:#7dd3fc;font-size:12px;">🔑 Nova Senha do Mestre</div>
+        <input id="new-gm-pin-field" type="text" placeholder="Digite a nova senha" />
+        <div class="flex justify-end gap-2">
+          <button type="button" id="cancel-pin-btn">Cancelar</button>
+          <button type="button" id="save-pin-btn" class="btn-sky">Salvar Senha</button>
+        </div>
+      `;
+      container.appendChild(box);
+      box.querySelector('#cancel-pin-btn').onclick = () => box.remove();
+      box.querySelector('#save-pin-btn').onclick = () => {
+        const val = box.querySelector('#new-gm-pin-field').value.trim();
+        if (val) {
+          state.gmPin = val;
+          saveState();
+          showToast('Senha do Mestre atualizada com sucesso!', 'success');
+        }
+        box.remove();
+      };
+    }
+
+    function pullCurrentPlayerToCombat() {
+      const derived = getDerivedStats();
+      const initRoll = rollD20() + derived.initiative;
+      if (!Array.isArray(state.combatRoster)) state.combatRoster = [];
+      state.combatRoster.push({
+        id: 'comb_' + Date.now(),
+        name: state.name || 'Guerreiro Z',
+        side: 'player',
+        pdl: getCurrentPdL(),
+        init: initRoll
+      });
+      saveState();
+      renderAll();
+      showToast(`⚔️ ${state.name || 'Guerreiro Z'} puxado para o combate (Iniciativa: ${initRoll})!`, 'success');
+    }
+
+    function pullEnemyToCombat(enemyId) {
+      const enemy = (state.gmEnemies || []).find(e => e.id === enemyId);
+      if (!enemy) return;
+      const initRoll = rollD20();
+      if (!Array.isArray(state.combatRoster)) state.combatRoster = [];
+      state.combatRoster.push({
+        id: 'comb_' + Date.now(),
+        name: enemy.name,
+        side: 'enemy',
+        pdl: enemy.pdl,
+        init: initRoll
+      });
+      saveState();
+      renderAll();
+      showToast(`👾 ${enemy.name} puxado para o combate (Iniciativa: ${initRoll})!`, 'info');
+    }
+
+    function pullCustomFighterToCombat(e) {
+      e.preventDefault();
+      const name = document.getElementById('combat-pull-name').value.trim();
+      const side = document.getElementById('combat-pull-side').value;
+      const pdl = Math.max(1, Number(document.getElementById('combat-pull-pdl').value) || 1000);
+      const rawInit = document.getElementById('combat-pull-init').value.trim();
+      const init = rawInit !== '' ? Number(rawInit) : rollD20();
+      if (!name) return;
+
+      if (!Array.isArray(state.combatRoster)) state.combatRoster = [];
+      state.combatRoster.push({
+        id: 'comb_' + Date.now(),
+        name,
+        side,
+        pdl,
+        init
+      });
+      e.target.reset();
+      saveState();
+      renderAll();
+      showToast(`⚔️ ${name} entrou no combate (Iniciativa: ${init})!`, 'success');
+    }
+
+    function removeCombatantFromRoster(id) {
+      state.combatRoster = (state.combatRoster || []).filter(c => c.id !== id);
+      if (state.activeTurnIndex >= state.combatRoster.length) {
+        state.activeTurnIndex = 0;
+      }
+      saveState();
+      renderAll();
+      showToast('Combatente retirado da batalha.', 'info');
+    }
+
+    function rollAllCombatInitiatives() {
+      if (!Array.isArray(state.combatRoster) || state.combatRoster.length === 0) {
+        showToast('Puxe combatentes primeiro para ordenar a iniciativa.', 'info');
+        return;
+      }
+      state.combatRoster.sort((a, b) => Number(b.init) - Number(a.init));
+      state.activeTurnIndex = 0;
+      saveState();
+      renderAll();
+      showToast('🎲 Ordem de iniciativa organizada do maior para o menor!', 'success');
+    }
+
+    function advanceMasterTurn() {
+      const roster = Array.isArray(state.combatRoster) ? state.combatRoster : [];
+      if (roster.length === 0) {
+        nextCombatTurn();
+        return;
+      }
+      state.activeTurnIndex = (Number(state.activeTurnIndex) || 0) + 1;
+      if (state.activeTurnIndex >= roster.length) {
+        state.activeTurnIndex = 0;
+        nextCombatTurn();
+      } else {
+        saveState();
+        renderAll();
+        showToast(`⏭️ Vez de: ${roster[state.activeTurnIndex].name}`, 'info');
+      }
+    }
+
+    function setActiveCombatant(idx) {
+      state.activeTurnIndex = idx;
+      saveState();
+      renderAll();
+    }
+
+    function renderGmScreen() {
+      const section = document.getElementById('gm-screen-section');
+      const lockIcon = document.getElementById('gm-lock-icon');
+      if (!section) return;
+
+      if (state.gmUnlocked) {
+        section.classList.remove('hidden');
+        if (lockIcon) lockIcon.textContent = '👑';
+      } else {
+        section.classList.add('hidden');
+        if (lockIcon) lockIcon.textContent = '🔒';
+        return;
+      }
+
+      // Render Combat Roster
+      const roster = Array.isArray(state.combatRoster) ? state.combatRoster : [];
+      const activeIdx = Math.max(0, Math.min(Math.max(0, roster.length - 1), Number(state.activeTurnIndex) || 0));
+      const activeLabel = document.getElementById('gm-turn-active-label');
+      if (activeLabel) {
+        activeLabel.textContent = roster.length > 0
+          ? `Vez de: ${roster[activeIdx].name} (Turno ${state.combatRound || 1})`
+          : 'Aguardando combatentes';
+      }
+
+      const rosterList = document.getElementById('gm-combat-roster-list');
+      if (rosterList) {
+        if (roster.length === 0) {
+          rosterList.innerHTML = `<div style="font-size:11px;color:#64748b;text-align:center;padding:8px;">Nenhum lutador puxado para o combate ainda.</div>`;
+        } else {
+          rosterList.innerHTML = roster.map((c, idx) => {
+            const isCurrent = idx === activeIdx;
+            const sideColor = c.side === 'player' ? '#6ee7b7' : '#fda4af';
+            const sideBadge = c.side === 'player' ? 'ALIADO' : 'INIMIGO';
+            return `
+              <div class="flex flex-wrap items-center justify-between gap-2" style="padding:6px 10px;border-radius:8px;background:${isCurrent ? 'rgba(249,115,22,0.18)' : '#0e1525'};border:1px solid ${isCurrent ? '#fb923c' : '#1e293b'};">
+                <div class="flex items-center gap-2">
+                  <span class="font-display" style="font-size:11px;font-weight:800;color:#fcd34d;">#${idx + 1} (Inic ${c.init})</span>
+                  <span style="font-size:10px;font-weight:800;padding:1px 6px;border-radius:4px;background:#1e293b;color:${sideColor};">${sideBadge}</span>
+                  <strong style="font-size:12px;color:#fff;">${escapeHTML(c.name)}</strong>
+                  <span class="font-display" style="font-size:11px;color:#94a3b8;">PdL ${Number(c.pdl).toLocaleString('pt-BR')}</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="setActiveCombatant(${idx})" class="${isCurrent ? 'btn-orange' : ''}" style="padding:2px 7px;font-size:10px;">
+                    ${isCurrent ? '● Em Turno' : 'Dar Vez'}
+                  </button>
+                  <button type="button" onclick="removeCombatantFromRoster('${c.id}')" class="btn-rose" style="padding:2px 7px;font-size:10px;">
+                    Tirar ✕
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      const envKey = state.gmEnvironment || 'normal';
+      const envInfo = GM_ENVIRONMENTS[envKey] || GM_ENVIRONMENTS.normal;
+      const envSelect = document.getElementById('gm-environment-select');
+      if (envSelect) envSelect.value = envKey;
+      const envBadge = document.getElementById('gm-env-badge');
+      if (envBadge) envBadge.textContent = envInfo.badge;
+      const envEffect = document.getElementById('gm-env-effect');
+      if (envEffect) envEffect.textContent = envInfo.desc;
+
+      const gmNotesEl = document.getElementById('gm-secret-notes');
+      if (gmNotesEl) gmNotesEl.value = state.gmNotes || '';
+
+      const list = document.getElementById('gm-enemies-list');
+      const countEl = document.getElementById('gm-enemy-count');
+      const enemies = Array.isArray(state.gmEnemies) ? state.gmEnemies : [];
+      if (countEl) countEl.textContent = `${enemies.length} cadastrado(s)`;
+
+      if (!list) return;
+      if (enemies.length === 0) {
+        list.innerHTML = `<div style="font-size:11px;color:#64748b;text-align:center;padding:10px;">Nenhum vilão cadastrado. Adicione acima ou gere um encontro rápido.</div>`;
+        return;
+      }
+
+      list.innerHTML = enemies.map(enemy => {
+        const hpPct = Math.max(0, Math.min(100, (enemy.hp / Math.max(1, enemy.maxHp)) * 100));
+        return `
+          <div style="background:#0e1525;border:1px solid #1e293b;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px;">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <strong style="font-size:12px;color:#fff;">${escapeHTML(enemy.name)}</strong>
+                <span class="font-display" style="margin-left:6px;font-size:11px;font-weight:700;color:#fcd34d;">PdL ${Number(enemy.pdl).toLocaleString('pt-BR')}</span>
+              </div>
+              <div class="flex items-center gap-1 flex-wrap">
+                <button type="button" onclick="pullEnemyToCombat('${enemy.id}')" class="btn-amber" style="padding:2px 6px;font-size:10px;">
+                  ⚔️ Puxar
+                </button>
+                <button type="button" onclick="syncEnemyToScouter('${enemy.id}')" class="btn-emerald" style="padding:2px 6px;font-size:10px;">
+                  🎯 Focar
+                </button>
+                <button type="button" onclick="rollEnemyAttack('${enemy.id}')" class="btn-rose" style="padding:2px 6px;font-size:10px;">
+                  🎲 Atacar
+                </button>
+                <button type="button" onclick="removeGmEnemy('${enemy.id}')" style="padding:2px 6px;font-size:10px;">
+                  ✕
+                </button>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <div style="flex:1;height:7px;background:#1e293b;border-radius:999px;overflow:hidden;">
+                <div style="height:100%;background:#f43f5e;width:${hpPct}%;"></div>
+              </div>
+              <span class="font-display" style="font-size:11px;font-weight:700;color:#fda4af;">${enemy.hp}/${enemy.maxHp} PV</span>
+              <button type="button" onclick="adjustEnemyHp('${enemy.id}', -5)" style="padding:1px 6px;font-size:10px;">-5</button>
+              <button type="button" onclick="adjustEnemyHp('${enemy.id}', 5)" style="padding:1px 6px;font-size:10px;">+5</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addGmEnemy(e) {
+      e.preventDefault();
+      const name = document.getElementById('gm-enemy-name').value.trim();
+      const pdl = Math.max(1, Number(document.getElementById('gm-enemy-pdl').value) || 1000);
+      const hp = Math.max(1, Number(document.getElementById('gm-enemy-hp').value) || 30);
+      if (!name) return;
+
+      if (!Array.isArray(state.gmEnemies)) state.gmEnemies = [];
+      state.gmEnemies.push({
+        id: 'enemy_' + Date.now(),
+        name,
+        pdl,
+        hp,
+        maxHp: hp
+      });
+      e.target.reset();
+      saveState();
+      renderGmScreen();
+      showToast(`Inimigo "${name}" (PdL ${pdl.toLocaleString('pt-BR')}) adicionado.`, 'info');
+    }
+
+    function addPresetEnemy() {
+      const presets = [
+        { name: 'Soldado de Freeza', pdl: 1500, hp: 25 },
+        { name: 'Raditz (Guerreiro Saiyajin)', pdl: 1500, hp: 32 },
+        { name: 'Vegeta (Invasão Terra)', pdl: 18000, hp: 85 },
+        { name: 'Capitão Ginyu', pdl: 120000, hp: 140 },
+        { name: 'Freeza (Forma Final)', pdl: 3000000, hp: 260 },
+        { name: 'Cell Perfeito', pdl: 90000000, hp: 400 }
+      ];
+      const pick = presets[Math.floor(Math.random() * presets.length)];
+      if (!Array.isArray(state.gmEnemies)) state.gmEnemies = [];
+      state.gmEnemies.push({
+        id: 'enemy_' + Date.now(),
+        name: pick.name,
+        pdl: pick.pdl,
+        hp: pick.hp,
+        maxHp: pick.hp
+      });
+      saveState();
+      renderGmScreen();
+      showToast(`Vilão "${pick.name}" adicionado ao banco!`, 'info');
+    }
+
+    function syncEnemyToScouter(id) {
+      const enemy = (state.gmEnemies || []).find(e => e.id === id);
+      if (!enemy) return;
+      state.opponentPdl = enemy.pdl;
+      state.targetHp = enemy.hp;
+      saveState();
+      renderAll();
+      showToast(`🎯 Rastreador sincronizado com ${enemy.name} (PdL ${Number(enemy.pdl).toLocaleString('pt-BR')}).`, 'success');
+    }
+
+    function adjustEnemyHp(id, delta) {
+      const enemy = (state.gmEnemies || []).find(e => e.id === id);
+      if (!enemy) return;
+      enemy.hp = Math.max(0, Math.min(enemy.maxHp, enemy.hp + delta));
+      saveState();
+      renderGmScreen();
+    }
+
+    function removeGmEnemy(id) {
+      state.gmEnemies = (state.gmEnemies || []).filter(e => e.id !== id);
+      saveState();
+      renderGmScreen();
+    }
+
+    function rollEnemyAttack(id) {
+      const enemy = (state.gmEnemies || []).find(e => e.id === id);
+      if (!enemy) return;
+      const d20 = rollD20();
+      const myPdL = getCurrentPdL();
+      const ratio = enemy.pdl / Math.max(1, myPdL);
+      const bonus = ratio >= 2.0 ? 4 : ratio >= 1.0 ? 2 : ratio >= 0.5 ? -2 : -4;
+      const total = d20 + bonus;
+
+      pushRollResult({
+        title: `👾 Ataque de ${enemy.name}`,
+        d20,
+        total,
+        formula: `1d20 (${d20}) + Ajuste PdL (${formatMod(bonus)})`,
+        tag: `PdL Inimigo: ${Number(enemy.pdl).toLocaleString('pt-BR')}`,
+        isCrit: d20 === 20,
+        isFail: d20 === 1
+      });
+    }
+
+    function updateGmEnvironment(val) {
+      state.gmEnvironment = val;
+      saveState();
+      renderGmScreen();
+    }
+
+    function rollGmSecretD20() {
+      const d20 = rollD20();
+      showToast(`🎲 Rolagem Oculta do Mestre: 1d20 = ${d20}`, d20 === 20 ? 'success' : 'info');
+    }
+
     function rollD20() {
       return Math.floor(Math.random() * 20) + 1;
+    }
+
+    function rollCommonDice(sides) {
+      const qtyInput = document.getElementById('custom-dice-qty');
+      const modInput = document.getElementById('custom-dice-mod');
+      const qty = Math.max(1, Math.min(20, Number(qtyInput ? qtyInput.value : 1) || 1));
+      const mod = Number(modInput ? modInput.value : 0) || 0;
+
+      const rolls = [];
+      let sum = 0;
+      for (let i = 0; i < qty; i++) {
+        const r = Math.floor(Math.random() * sides) + 1;
+        rolls.push(r);
+        sum += r;
+      }
+      const total = sum + mod;
+      const modStr = mod !== 0 ? ` ${formatMod(mod)}` : '';
+      const isCrit = qty === 1 && rolls[0] === sides;
+      const isFail = qty === 1 && rolls[0] === 1;
+
+      pushRollResult({
+        title: `🎲 Rolagem Livre (${qty}d${sides}${modStr})`,
+        d20: rolls[0],
+        total,
+        formula: `[${rolls.join(', ')}]${modStr}`,
+        tag: isCrit ? `MÁXIMO NO d${sides}!` : isFail ? 'MÍNIMO (1)' : `Dado Comum d${sides}`,
+        isCrit,
+        isFail
+      });
+    }
+
+    function toggleCombatAction(key) {
+      if (!state.combatActions) state.combatActions = { standard: true, move: true, bonus: true, reactions: 1 };
+      state.combatActions[key] = !state.combatActions[key];
+      saveState();
+      renderAll();
+    }
+
+    function spendReaction() {
+      const derived = getDerivedStats();
+      const maxR = getMaxReactions(derived);
+      if (!state.combatActions) state.combatActions = { standard: true, move: true, bonus: true, reactions: maxR };
+      if (state.combatActions.reactions <= 0) {
+        showToast('Sem reações restantes neste turno!', 'error');
+        return false;
+      }
+      state.combatActions.reactions -= 1;
+      saveState();
+      renderAll();
+      return true;
+    }
+
+    function nextCombatTurn() {
+      const derived = getDerivedStats();
+      state.combatRound = (Number(state.combatRound) || 1) + 1;
+      state.combatActions = {
+        standard: true,
+        move: true,
+        bonus: true,
+        reactions: getMaxReactions(derived)
+      };
+
+      if (state.race === 'Androide') {
+        const regen = Math.max(1, 2 + derived.mods.CON);
+        state.pkCurrent = Math.min(derived.pkMax, state.pkCurrent + regen);
+        showToast(`Turno ${state.combatRound} iniciado! Reator Androide regenerou +${regen} PK.`, 'success');
+      } else {
+        showToast(`Turno ${state.combatRound} iniciado! Ações e reações renovadas.`, 'info');
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function resetCombatEncounter() {
+      const derived = getDerivedStats();
+      state.combatRound = 1;
+      state.activeTurnIndex = 0;
+      state.combatActions = {
+        standard: true,
+        move: true,
+        bonus: true,
+        reactions: getMaxReactions(derived)
+      };
+      state.lastRolledDamage = 0;
+      saveState();
+      renderAll();
+      showToast('Combate reiniciado para o Turno 1.', 'info');
+    }
+
+    function combatDodge() {
+      if (!spendReaction()) return;
+      const derived = getDerivedStats();
+      const d20 = rollD20();
+      const pdlBonus = derived.comp.pdlRollMod;
+      const total = d20 + derived.mods.AGI + pdlBonus;
+
+      pushRollResult({
+        title: '🌀 Esquiva Reativa (-1 Reação)',
+        d20,
+        total,
+        formula: `1d20 (${d20}) + AGI (${formatMod(derived.mods.AGI)}) + PdL (${formatMod(pdlBonus)})`,
+        tag: d20 === 20 ? 'ESQUIVA PERFEITA!' : 'Teste de Esquiva',
+        isCrit: d20 === 20,
+        isFail: d20 === 1
+      });
+    }
+
+    function combatKiGuard() {
+      if (state.pkCurrent < 2) {
+        showToast('PK insuficiente para Guarda de Ki (mínimo 2 PK).', 'error');
+        return;
+      }
+      if (!spendReaction()) return;
+      state.pkCurrent -= 2;
+      const derived = getDerivedStats();
+      const d10 = Math.floor(Math.random() * 10) + 1;
+      const reduction = Math.max(1, d10 + derived.mods.RES);
+
+      saveState();
+      renderAll();
+      pushRollResult({
+        title: '🛡️ Guarda de Ki (-2 PK • -1 Reação)',
+        d20: d10,
+        total: reduction,
+        formula: `1d10 (${d10}) + RES (${formatMod(derived.mods.RES)})`,
+        tag: `Reduz ${reduction} de dano recebido!`,
+        isCrit: d10 === 10,
+        isFail: false
+      });
+    }
+
+    function combatZVanish() {
+      if (state.pkCurrent < 2) {
+        showToast('PK insuficiente para Z-Vanish (mínimo 2 PK).', 'error');
+        return;
+      }
+      state.pkCurrent -= 2;
+      saveState();
+      renderAll();
+      showToast('✨ Z-Vanish ativado (-2 PK)! Você surgiu na retaguarda do alvo (+2 no próximo ataque).', 'success');
+    }
+
+    function rollCombatDamage(type) {
+      const derived = getDerivedStats();
+      const ratio = derived.comp.ratio;
+      const scaleMult = ratio < 0.5 ? 0.5 : ratio >= 2.0 ? 1.5 : 1.0;
+
+      let raw = 0;
+      let label = '';
+      let formula = '';
+
+      if (type === 'light') {
+        const d6 = Math.floor(Math.random() * 6) + 1;
+        raw = d6 + derived.mods.VEL;
+        label = '⚡ Dano: Combo Rápido';
+        formula = `(1d6 [${d6}] + VEL [${formatMod(derived.mods.VEL)}]) × ${scaleMult}x PdL`;
+      } else if (type === 'heavy') {
+        const d10 = Math.floor(Math.random() * 10) + 1;
+        raw = d10 + derived.mods.FOR;
+        label = '💥 Dano: Golpe Pesado';
+        formula = `(1d10 [${d10}] + FOR [${formatMod(derived.mods.FOR)}]) × ${scaleMult}x PdL`;
+      } else {
+        if (state.pkCurrent < 3) {
+          showToast('PK insuficiente para Onda de Energia (custo: 3 PK).', 'error');
+          return;
+        }
+        state.pkCurrent -= 3;
+        const r1 = Math.floor(Math.random() * 10) + 1;
+        const r2 = Math.floor(Math.random() * 10) + 1;
+        raw = r1 + r2 + derived.mods.ESP;
+        label = '🔥 Dano: Onda de Energia (-3 PK)';
+        formula = `(2d10 [${r1}+${r2}] + ESP [${formatMod(derived.mods.ESP)}]) × ${scaleMult}x PdL`;
+      }
+
+      const finalDmg = Math.max(1, Math.round(raw * scaleMult));
+      state.lastRolledDamage = finalDmg;
+      saveState();
+      renderAll();
+
+      pushRollResult({
+        title: label,
+        d20: finalDmg,
+        total: finalDmg,
+        formula,
+        tag: `${finalDmg} de Dano Total`,
+        isCrit: ratio >= 2.0,
+        isFail: false
+      });
+    }
+
+    function updateTargetHp(val) {
+      state.targetHp = Math.max(0, Number(val) || 0);
+      saveState();
+    }
+
+    function applyLastDamageToTarget() {
+      const dmg = Number(state.lastRolledDamage) || 0;
+      if (dmg <= 0) {
+        showToast('Role um dano primeiro antes de aplicar ao alvo.', 'info');
+        return;
+      }
+      state.targetHp = Math.max(0, (Number(state.targetHp) || 0) - dmg);
+      saveState();
+      renderAll();
+      if (state.targetHp === 0) {
+        showToast(`💥 Alvo derrotado! (${dmg} de dano aplicado; PV do alvo chegou a 0)`, 'success');
+      } else {
+        showToast(`🎯 ${dmg} de dano aplicado! PV restante do alvo: ${state.targetHp}.`, 'info');
+      }
     }
 
     function rollAttribute(key) {
@@ -1178,7 +2589,6 @@
       const pdlBonus = derived.comp.pdlRollMod;
       const total = d20 + derived.mods.FOR + pdlBonus;
 
-      // Crits restore +2 PK per rules
       if (d20 === 20) {
         state.pkCurrent = Math.min(derived.pkMax, state.pkCurrent + 2);
         saveState();
@@ -1232,26 +2642,22 @@
 
     function pushRollResult(entry) {
       const latestBox = document.getElementById('latest-roll-box');
-      const borderClass = entry.isCrit
-        ? 'border-amber-400 bg-amber-500/10'
-        : entry.isFail
-          ? 'border-rose-500 bg-rose-500/10'
-          : 'border-sky-500/40 bg-[#070b14]';
+      if (latestBox) {
+        const borderColor = entry.isCrit ? '#fbbf24' : entry.isFail ? '#f43f5e' : '#38bdf8';
+        const numColor = entry.isCrit ? '#fcd34d' : entry.isFail ? '#fb7185' : '#ffffff';
+        latestBox.style.borderColor = borderColor;
+        latestBox.classList.remove('dice-pop');
+        void latestBox.offsetWidth;
+        latestBox.classList.add('dice-pop');
+        latestBox.innerHTML = `
+          <div style="font-size:11px;text-transform:uppercase;font-weight:800;color:#cbd5e1;">${entry.title}</div>
+          <div class="font-display" style="font-size:2rem;font-weight:900;margin:4px 0;color:${numColor};">${entry.total}</div>
+          <div style="font-size:11px;color:#94a3b8;">${entry.formula}</div>
+          <div style="margin-top:6px;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;background:#1e293b;color:#fcd34d;">${entry.tag}</div>
+        `;
+      }
 
-      const numColor = entry.isCrit
-        ? 'text-amber-300'
-        : entry.isFail
-          ? 'text-rose-400'
-          : 'text-white';
-
-      latestBox.className = `border rounded-2xl p-4 text-center mb-3 min-h-[118px] flex flex-col items-center justify-center dice-pop ${borderClass}`;
-      latestBox.innerHTML = `
-        <div class="text-[11px] uppercase tracking-wider font-bold text-slate-300">${entry.title}</div>
-        <div class="font-display font-black text-4xl my-1 ${numColor}">${entry.total}</div>
-        <div class="text-[11px] text-slate-400">${entry.formula}</div>
-        <div class="mt-1.5 inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-amber-300">${entry.tag}</div>
-      `;
-
+      if (!Array.isArray(state.rollHistory)) state.rollHistory = [];
       state.rollHistory.unshift({
         time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
         ...entry
@@ -1263,18 +2669,19 @@
 
     function renderRollHistory() {
       const container = document.getElementById('roll-history');
+      if (!container) return;
       if (!state.rollHistory || state.rollHistory.length === 0) {
-        container.innerHTML = `<div class="text-slate-600 italic text-[11px]">Sem histórico ainda.</div>`;
+        container.innerHTML = `<div style="color:#64748b;font-style:italic;font-size:11px;">Sem histórico ainda.</div>`;
         return;
       }
 
       container.innerHTML = state.rollHistory.map(item => `
-        <div class="flex items-center justify-between bg-[#070b14] border border-slate-800/80 rounded-lg px-2.5 py-1.5">
-          <div class="truncate pr-2">
-            <span class="text-slate-300 font-medium">${item.title}</span>
-            <span class="text-[10px] text-slate-500 block">${item.formula}</span>
+        <div class="flex items-center justify-between" style="background:#070b14;border:1px solid #1e293b;border-radius:8px;padding:6px 10px;">
+          <div style="overflow:hidden;padding-right:8px;">
+            <span style="color:#cbd5e1;font-weight:600;font-size:11px;display:block;">${item.title}</span>
+            <span style="font-size:10px;color:#64748b;display:block;">${item.formula}</span>
           </div>
-          <div class="font-display font-bold text-sm shrink-0 ${item.isCrit ? 'text-amber-300' : item.isFail ? 'text-rose-400' : 'text-sky-300'}">
+          <div class="font-display" style="font-weight:800;font-size:0.85rem;color:${item.isCrit ? '#fcd34d' : item.isFail ? '#fb7185' : '#7dd3fc'};">
             ${item.total}
           </div>
         </div>
@@ -1285,14 +2692,15 @@
       state.rollHistory = [];
       saveState();
       renderRollHistory();
-      document.getElementById('latest-roll-box').innerHTML =
-        `<span class="text-xs text-slate-500">Histórico limpo.<br/>Pronto para novas rolagens!</span>`;
+      const latestBox = document.getElementById('latest-roll-box');
+      if (latestBox) {
+        latestBox.innerHTML = `<span style="font-size:0.75rem;color:#64748b;">Histórico limpo.<br/>Pronto para novas rolagens!</span>`;
+      }
     }
 
-    // --- TECHNIQUES MANAGEMENT ---
     function toggleNewTechniqueForm() {
       const form = document.getElementById('new-tech-form');
-      form.classList.toggle('hidden');
+      if (form) form.classList.toggle('hidden');
     }
 
     function addTechnique(e) {
@@ -1304,6 +2712,7 @@
 
       if (!name) return;
 
+      if (!Array.isArray(state.techniques)) state.techniques = [];
       state.techniques.push({
         id: 'tech_' + Date.now(),
         name,
@@ -1355,7 +2764,70 @@
       renderTechniques();
     }
 
-    // --- IMPORT / EXPORT / RESET ---
+    function toggleDragonBall(index) {
+      if (!Array.isArray(state.dragonBalls)) {
+        state.dragonBalls = [false, false, false, false, false, false, false];
+      }
+      state.dragonBalls[index] = !state.dragonBalls[index];
+      saveState();
+      renderDragonBalls();
+    }
+
+    function changeDragonSet(val) {
+      state.dragonSet = val;
+      saveState();
+      renderDragonBalls();
+    }
+
+    function scanDragonBall() {
+      const derived = getDerivedStats();
+      const d20 = rollD20();
+      const total = d20 + derived.mods.PER;
+      const missingIndices = state.dragonBalls
+        .map((found, idx) => (!found ? idx : -1))
+        .filter(idx => idx !== -1);
+
+      let tag = 'Sinal distante (CD 14 para localizar)';
+      if (missingIndices.length === 0) {
+        tag = 'Todas as 7 Esferas já estão reunidas!';
+      } else if (total >= 14 || d20 === 20) {
+        const foundIdx = missingIndices[Math.floor(Math.random() * missingIndices.length)];
+        state.dragonBalls[foundIdx] = true;
+        tag = `Esfera de ${foundIdx + 1}★ localizada!`;
+        const statusEl = document.getElementById('radar-scan-status');
+        if (statusEl) {
+          statusEl.textContent = `📡 Sinal forte captado! A Esfera de ${foundIdx + 1} Estrela(s) foi adicionada ao seu inventário.`;
+        }
+      } else {
+        const statusEl = document.getElementById('radar-scan-status');
+        if (statusEl) {
+          statusEl.textContent = `📡 Interferência magnética no setor (Total ${total} vs CD 14). Tente novamente em outra região.`;
+        }
+      }
+
+      saveState();
+      renderDragonBalls();
+      pushRollResult({
+        title: '📡 Radar do Dragão (Busca)',
+        d20,
+        total,
+        formula: `1d20 (${d20}) + PER (${formatMod(derived.mods.PER)})`,
+        tag,
+        isCrit: d20 === 20,
+        isFail: d20 === 1
+      });
+    }
+
+    function summonDragon() {
+      const dragonName = state.dragonSet === 'namek' ? 'Porunga (3 Desejos)' : 'Shenlong (1 Desejo)';
+      state.dragonBalls = [false, false, false, false, false, false, false];
+      const timestamp = new Date().toLocaleDateString('pt-BR');
+      state.notes = `${state.notes ? state.notes + '\n' : ''}• [${timestamp}] Invocou ${dragonName} e realizou um desejo!`;
+      saveState();
+      renderAll();
+      showToast(`🐉 ${dragonName} foi invocado! As esferas se espalharam novamente pelo mundo.`, 'success');
+    }
+
     function exportSheetJSON() {
       const dataStr = JSON.stringify(state, null, 2);
       const blob = new Blob([dataStr], { type: 'application/json' });
@@ -1379,7 +2851,8 @@
           if (!imported.attributes || typeof imported.pdlBase === 'undefined') {
             throw new Error('Formato de ficha inválido');
           }
-          state = { ...structuredClone(defaultState), ...imported };
+          state = Object.assign(JSON.parse(JSON.stringify(defaultState)), imported);
+          state.gmUnlocked = false;
           saveState();
           renderAll();
           showToast('Ficha importada com sucesso!', 'success');
@@ -1392,23 +2865,24 @@
     }
 
     function confirmResetSheet() {
-      // Custom non-blocking confirmation toast (never uses confirm() or alert())
       const container = document.getElementById('toast-container');
       const box = document.createElement('div');
-      box.className = 'pointer-events-auto bg-[#0e1525] border border-rose-500/60 rounded-xl p-3.5 shadow-2xl text-xs text-slate-200 space-y-2.5';
+      box.className = 'card-dark flex flex-col gap-2';
+      box.style.pointerEvents = 'auto';
+      box.style.borderColor = 'rgba(244,63,94,0.6)';
       box.innerHTML = `
-        <div class="font-bold text-rose-300">Resetar ficha para o modelo inicial?</div>
-        <p class="text-slate-400">Isso substituirá os dados atuais no navegador.</p>
+        <div style="font-weight:700;color:#fda4af;font-size:12px;">Resetar ficha para o modelo inicial?</div>
+        <p style="margin:0;color:#94a3b8;font-size:11px;">Isso substituirá os dados atuais no navegador.</p>
         <div class="flex justify-end gap-2">
-          <button id="cancel-reset-btn" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">Cancelar</button>
-          <button id="do-reset-btn" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold hover:bg-rose-500">Sim, Resetar</button>
+          <button type="button" id="cancel-reset-btn">Cancelar</button>
+          <button type="button" id="do-reset-btn" class="btn-rose">Sim, Resetar</button>
         </div>
       `;
       container.appendChild(box);
 
       box.querySelector('#cancel-reset-btn').onclick = () => box.remove();
       box.querySelector('#do-reset-btn').onclick = () => {
-        state = structuredClone(defaultState);
+        state = JSON.parse(JSON.stringify(defaultState));
         saveState();
         renderAll();
         box.remove();
@@ -1416,7 +2890,6 @@
       };
     }
 
-    // --- MODALS & TOASTS ---
     function openRulesModal() {
       document.getElementById('rules-modal').classList.remove('hidden');
     }
@@ -1428,13 +2901,8 @@
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
       const toast = document.createElement('div');
-      const colors = type === 'error'
-        ? 'bg-rose-950/95 border-rose-500/60 text-rose-200'
-        : type === 'success'
-          ? 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200'
-          : 'bg-slate-900/95 border-sky-500/50 text-sky-200';
-
-      toast.className = `pointer-events-auto border rounded-xl px-4 py-3 shadow-xl text-xs font-medium transition-all duration-300 ${colors}`;
+      const borderColor = type === 'error' ? '#f43f5e' : type === 'success' ? '#10b981' : '#38bdf8';
+      toast.style.cssText = `pointer-events:auto;background:#0e1525;border:1px solid ${borderColor};border-radius:12px;padding:10px 14px;box-shadow:0 10px 25px rgba(0,0,0,0.5);font-size:12px;font-weight:600;color:#f1f5f9;`;
       toast.textContent = message;
       container.appendChild(toast);
 
@@ -1452,10 +2920,11 @@
         .replace(/"/g, '&quot;');
     }
 
-    // Initialize on load
-    window.addEventListener('DOMContentLoaded', () => {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', renderAll);
+    } else {
       renderAll();
-    });
+    }
   </script>
 </body>
 </html>

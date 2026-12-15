@@ -163,6 +163,14 @@
   </style>
 </head>
 <body>
+  <script>
+    window.handlePortraitError = function () {
+      const img = document.getElementById('char-portrait-img');
+      const placeholder = document.getElementById('char-portrait-placeholder');
+      if (img) img.classList.add('hidden');
+      if (placeholder) placeholder.classList.remove('hidden');
+    };
+  </script>
 
   <div id="toast-container"></div>
 
@@ -1402,7 +1410,6 @@ alter publication supabase_realtime add table public.rpg_combat_state;</pre>
     const SHARED_ROLLS_KEY = 'dbz_rpg_shared_rolls_v1';
     const SUPABASE_CFG_KEY = 'dbz_rpg_supabase_cfg_v1';
 
-    // Opcional: preencha diretamente aqui ou configure pelo botão "☁️ Mesa" na tela
     const SUPABASE_CONFIG_DEFAULT = {
       url: '',
       anonKey: '',
@@ -1414,6 +1421,63 @@ alter publication supabase_realtime add table public.rpg_combat_state;</pre>
     let sbChannel = null;
     let sbSyncTimer = null;
     let isApplyingRemoteState = false;
+    let bestiaryFilter = 'all';
+
+    const defaultState = {
+      name: 'Guerreiro Z',
+      age: '18',
+      height: '1,75 m',
+      race: 'Saiyajin',
+      style: 'Artes Marciais da Tartaruga',
+      portrait: '',
+      pdlBase: 1000,
+      kiState: 1,
+      kaiokenMult: 1,
+      formId: 'base',
+      customMultiplier: 5,
+      zenkaiCount: 0,
+      opponentPdl: 1000,
+      pvCurrent: 20,
+      pkCurrent: 15,
+      attributes: {
+        FOR: 0,
+        VEL: 0,
+        AGI: 0,
+        RES: 0,
+        ESP: 0,
+        CON: 0,
+        PER: 0,
+        VON: 0
+      },
+      techniques: [
+        {
+          id: 'tech_kamehameha',
+          name: 'Kamehameha',
+          cost: 5,
+          attr: 'ESP',
+          desc: '4d10 + ESP de dano energético concentrado (permite Beam Clash).'
+        }
+      ],
+      inventory: '• Rastreador (Scouter)\n• 2x Sementes dos Deuses\n• Cápsula Hoi-Poi (Casa)',
+      notes: 'Objetivo atual: Treinar sob gravidade aumentada e reunir as Esferas do Dragão.',
+      dragonSet: 'terra',
+      dragonBalls: [false, false, false, false, false, false, false],
+      combatRound: 1,
+      activeTurnIndex: 0,
+      combatRoster: [],
+      gmEnemies: [],
+      selectedTargetId: '',
+      lastRolledDamage: 0,
+      targetHp: 0,
+      rollHistory: [],
+      partySheets: [],
+      gmPin: '1234',
+      gmUnlocked: false,
+      gmActiveTab: 'combat',
+      gmEnvironment: 'normal',
+      gmNotes: '',
+      editingPartyPlayerId: null
+    };
 
     function loadSupabaseConfig() {
       try {
@@ -1490,7 +1554,6 @@ alter publication supabase_realtime add table public.rpg_combat_state;</pre>
 
         const room = sbConfig.roomCode.trim();
 
-        // 1. Fetch existing shared rolls
         const { data: rollsData } = await sbClient
           .from('rpg_rolls')
           .select('*')
@@ -1512,7 +1575,6 @@ alter publication supabase_realtime add table public.rpg_combat_state;</pre>
           renderRollHistory();
         }
 
-        // 2. Fetch existing room combat & encounter state
         const { data: combatRows } = await sbClient
           .from('rpg_combat_state')
           .select('*')
@@ -1523,7 +1585,6 @@ alter publication supabase_realtime add table public.rpg_combat_state;</pre>
           applyRemoteCombatRow(combatRows[0]);
         }
 
-        // 3. Fetch party sheets in room (for GM & shared awareness)
         const { data: partyRows } = await sbClient
           .from('rpg_players')
           .select('*')
@@ -1533,10 +1594,8 @@ alter publication supabase_realtime add table public.rpg_combat_state;</pre>
           syncRemotePartyRows(partyRows);
         }
 
-        // Push own sheet initially
         await pushPlayerSheetToSupabase();
 
-        // 4. Subscribe to Postgres Changes in real time
         sbChannel = sbClient
           .channel(`dbz-room-${room}`)
           .on(
@@ -1746,6 +1805,17 @@ alter publication supabase_realtime add table public.rpg_combat_state;</pre>
       scheduleSupabaseSync();
     }
 
+    function loadSharedRolls() {
+      try {
+        const raw = localStorage.getItem(SHARED_ROLLS_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1770,6 +1840,8 @@ alter publication supabase_realtime add table public.rpg_combat_state;</pre>
       }
     }
 
+    let state = loadState();
+
     function saveState() {
       try {
         const toSave = Object.assign({}, state, { gmUnlocked: false, editingPartyPlayerId: null });
@@ -1781,6 +1853,7 @@ alter publication supabase_realtime add table public.rpg_combat_state;</pre>
             indicator.textContent = '✓ Salvo automaticamente';
           }, 1200);
         }
+        scheduleSupabaseSync();
       } catch (e) {}
     }
 
@@ -2101,29 +2174,6 @@ alter publication supabase_realtime add table public.rpg_combat_state;</pre>
       saveState();
       renderAll();
     }
-            <div class="flex items-center gap-1.5 flex-wrap" style="padding-top:4px;border-top:1px solid #1e293b;">
-              <button type="button" onclick="openGmFullPlayerModal('${p.id}')" class="btn-sky" style="font-size:10px;padding:4px 7px;">
-                👁️ Ficha Completa
-              </button>
-              <button type="button" onclick="toggleGmEditPlayer('${p.id}')" class="btn-amber" style="font-size:10px;padding:4px 7px;">
-                ✏️ Editar
-              </button>
-              <button type="button" onclick="pullPartyPlayerToCombat('${p.id}')" class="btn-emerald" style="flex:1;font-size:10px;padding:4px 6px;">
-                ⚔️ Puxar
-              </button>
-              ${!isCurrentActive ? `
-                <button type="button" onclick="loadPartyPlayerIntoMainEditor('${p.id}')" style="font-size:10px;padding:4px 6px;">
-                  📋 Abrir
-                </button>
-                <button type="button" onclick="removePartyPlayer('${p.id}')" class="btn-rose" style="font-size:10px;padding:4px 6px;">
-                  ✕
-                </button>
-              ` : ''}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
 
     function openGmFullPlayerModal(playerId) {
       const party = getPartyDisplayList();
@@ -2355,11 +2405,6 @@ alter publication supabase_realtime add table public.rpg_combat_state;</pre>
       showToast('URL da imagem aplicada!', 'success');
     }
 
-    function handlePortraitError() {
-      document.getElementById('char-portrait-img').classList.add('hidden');
-      document.getElementById('char-portrait-placeholder').classList.remove('hidden');
-    }
-
     function clearPortrait() {
       state.portrait = '';
       saveState();
@@ -2377,6 +2422,12 @@ alter publication supabase_realtime add table public.rpg_combat_state;</pre>
 
     function updatePdLBase(val) {
       state.pdlBase = Math.max(1, Number(val) || 1);
+      saveState();
+      renderAll();
+    }
+
+    function updateKiState(val) {
+      state.kiState = Number(val) || 1;
       saveState();
       renderAll();
     }

@@ -1498,6 +1498,12 @@
       <details id="sb-master-details" class="card-dark" style="margin-bottom:0.25rem;">
         <summary style="cursor:pointer;color:#fcd34d;font-weight:800;font-size:0.82rem;">🛡️ Sou o Mestre: configurar a mesa e gerar o convite</summary>
         <div style="margin-top:0.75rem;">
+      <ol style="margin:0 0 0.75rem 1.1rem;padding:0;font-size:0.78rem;color:#cbd5e1;line-height:1.5;">
+        <li>Crie um projeto grátis em <strong>supabase.com</strong>.</li>
+        <li>No menu <strong>SQL Editor</strong>, cole o SQL abaixo ("Ver SQL das Tabelas" &rarr; "Copiar SQL") e clique em <strong>Run</strong> (só 1 vez).</li>
+        <li>Em <strong>Project Settings &rarr; API</strong>, copie a <strong>Project URL</strong> e a chave <strong>anon public</strong>.</li>
+        <li>Cole aqui, escolha um código de sala, clique em <strong>Conectar</strong> e depois em <strong>Copiar link de convite</strong>.</li>
+      </ol>
       <form onsubmit="connectSupabaseRoom(event)" style="display:flex;flex-direction:column;gap:0.75rem;font-size:0.8rem;">
         <p style="margin:0;color:#94a3b8;">
           Cole a <strong>URL do Projeto</strong> e a <strong>Anon Public Key</strong> do seu Supabase e escolha o mesmo <strong>Código da Sala</strong> para todos os jogadores e o Mestre sincronizarem fichas, turnos e rolagens em tempo real.
@@ -1522,7 +1528,7 @@
         </div>
         <details class="card-dark" style="font-size:11px;color:#94a3b8;">
           <summary style="cursor:pointer;color:#fcd34d;font-weight:700;">📋 Ver SQL das Tabelas (Execute 1x no SQL Editor do Supabase)</summary>
-          <pre style="white-space:pre-wrap;margin-top:8px;color:#e2e8f0;font-size:10px;background:#030712;padding:8px;border-radius:6px;overflow-x:auto;">create table if not exists dbz_rooms (
+          <pre id="sb-sql-pre" style="white-space:pre-wrap;margin-top:8px;color:#e2e8f0;font-size:10px;background:#030712;padding:8px;border-radius:6px;overflow-x:auto;">create table if not exists dbz_rooms (
   room_code text primary key,
   state jsonb not null default '{}'::jsonb,
   updated_at timestamptz default now()
@@ -1537,8 +1543,16 @@ create table if not exists dbz_sheets (
 );
 alter table dbz_rooms enable row level security;
 alter table dbz_sheets enable row level security;
+drop policy if exists "public_rooms" on dbz_rooms;
+drop policy if exists "public_sheets" on dbz_sheets;
 create policy "public_rooms" on dbz_rooms for all using (true) with check (true);
-create policy "public_sheets" on dbz_sheets for all using (true) with check (true);</pre>
+create policy "public_sheets" on dbz_sheets for all using (true) with check (true);
+-- Tempo real (para os jogadores verem as mudanças na hora)
+do $$ begin alter publication supabase_realtime add table dbz_rooms; exception when duplicate_object then null; end $$;
+do $$ begin alter publication supabase_realtime add table dbz_sheets; exception when duplicate_object then null; end $$;</pre>
+          <div class="flex justify-end" style="margin-top:6px;">
+            <button type="button" onclick="copySupabaseSql()" class="btn-amber" style="font-size:11px;">📋 Copiar SQL</button>
+          </div>
         </details>
         <div class="flex flex-wrap justify-end gap-2">
           <button type="button" onclick="copyInviteLink()" class="btn-sky">🔗 Copiar link de convite</button>
@@ -2805,6 +2819,33 @@ create policy "public_sheets" on dbz_sheets for all using (true) with check (tru
       };
     }
 
+    // Traduz o erro do Supabase para algo que o Mestre consiga resolver.
+    function describeSupabaseError(err) {
+      const msg = String((err && (err.message || err.error_description)) || err || '');
+      const code = String((err && err.code) || '');
+      if (code === 'PGRST205' || code === '42P01' || /does not exist|could not find the table|schema cache/i.test(msg)) {
+        return 'As tabelas ainda não existem no Supabase. Abra "Ver SQL das Tabelas", clique em "Copiar SQL" e execute no SQL Editor do seu projeto (só 1 vez). Depois tente conectar de novo.';
+      }
+      if (code === '42501' || /row-level security|permission denied/i.test(msg)) {
+        return 'O Supabase bloqueou o acesso (RLS). Execute o SQL completo das tabelas, incluindo as linhas "create policy", no SQL Editor.';
+      }
+      if ((err && err.status === 401) || code === 'PGRST301' || /invalid api key|jwt|apikey/i.test(msg)) {
+        return 'A chave está incorreta. Use a chave "anon public" em Project Settings > API (não a service_role).';
+      }
+      if (/failed to fetch|networkerror|fetch failed|load failed|network request/i.test(msg)) {
+        return 'Não consegui falar com o Supabase. Confira a internet e se a URL é a do projeto (https://xxxx.supabase.co).';
+      }
+      return 'Erro do Supabase: ' + (msg || code || 'desconhecido') + '. Abra o console do navegador (F12) para ver os detalhes.';
+    }
+
+    async function copySupabaseSql() {
+      const pre = document.getElementById('sb-sql-pre');
+      if (!pre) return;
+      const ok = await copyTextToClipboard(pre.textContent);
+      if (ok) showToast('SQL copiado! Cole no SQL Editor do Supabase e clique em Run.', 'success');
+      else window.prompt('Copie o SQL:', pre.textContent);
+    }
+
     // Conecta à sala (usado pelo formulário do Mestre e pelo convite dos jogadores).
     async function connectSupabaseWith(cfg, opts = {}) {
       const url = String(cfg.url || '').trim();
@@ -2826,9 +2867,13 @@ create policy "public_sheets" on dbz_sheets for all using (true) with check (tru
         client = window.supabase.createClient(url, key);
         const { error } = await client.from('dbz_rooms').select('room_code').limit(1);
         if (error) throw error;
+        // Confere também a permissão de gravação (cria a sala vazia se ainda não existir; não sobrescreve nada).
+        const { error: writeError } = await client.from('dbz_rooms')
+          .upsert({ room_code: roomCode, state: {} }, { onConflict: 'room_code', ignoreDuplicates: true });
+        if (writeError) throw writeError;
       } catch (err) {
-        console.error(err);
-        showToast('Não consegui acessar a mesa. Confira a internet, se o convite está correto e se o Mestre executou o SQL das tabelas.', 'danger');
+        console.error('Falha ao conectar no Supabase:', err);
+        showToast(describeSupabaseError(err), 'danger');
         return false;
       }
 
@@ -5421,7 +5466,7 @@ create policy "public_sheets" on dbz_sheets for all using (true) with check (tru
       el.style.cssText = `background:#0f172a;border:1px solid;border-radius:0.75rem;padding:0.65rem 0.9rem;font-size:0.78rem;font-weight:600;box-shadow:0 10px 25px rgba(0,0,0,0.6);${colors[type] || colors.success}`;
       el.textContent = message;
       container.appendChild(el);
-      setTimeout(() => el.remove(), 3400);
+      setTimeout(() => el.remove(), Math.min(12000, 3400 + String(message).length * 40));
     }
 
     // =========================================================================

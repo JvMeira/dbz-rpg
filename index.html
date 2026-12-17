@@ -246,6 +246,9 @@
           <span style="color:#94a3b8;">Jogador ID: <code id="sb-banner-player" style="color:#7dd3fc;">-</code></span>
         </div>
         <div class="flex items-center gap-2">
+          <button type="button" onclick="copyInviteLink()" class="btn-sky" style="padding:3px 8px;font-size:11px;">
+            🔗 Convidar jogadores
+          </button>
           <button type="button" onclick="syncAllToSupabase()" class="btn-emerald" style="padding:3px 8px;font-size:11px;">
             🔄 Sincronizar Agora
           </button>
@@ -1481,6 +1484,20 @@
         <h3 class="font-display" style="margin:0;font-size:0.95rem;font-weight:900;color:#38bdf8;">☁️ Conectar Mesa Online (Supabase)</h3>
         <button type="button" onclick="closeSupabaseModal()">Fechar ✕</button>
       </div>
+      <div class="card-dark" style="border-color:rgba(16,185,129,0.5);margin-bottom:1rem;display:flex;flex-direction:column;gap:0.5rem;">
+        <div style="font-weight:800;color:#6ee7b7;font-size:0.85rem;">🎮 Sou jogador: entrar na mesa</div>
+        <p style="margin:0;font-size:0.78rem;color:#94a3b8;">
+          Peça ao Mestre o <strong>link de convite</strong> (ou o código) e cole abaixo. Se você abriu o link direto, já entrou sozinho.
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <input id="sb-join-input" type="text" placeholder="Cole aqui o link ou o código (DBZ1...)" style="flex:1;min-width:220px;" onkeydown="if(event.key==='Enter'){event.preventDefault();joinFromInviteInput();}" />
+          <button type="button" onclick="joinFromInviteInput()" class="btn-emerald">Entrar na mesa</button>
+        </div>
+      </div>
+
+      <details id="sb-master-details" class="card-dark" style="margin-bottom:0.25rem;">
+        <summary style="cursor:pointer;color:#fcd34d;font-weight:800;font-size:0.82rem;">🛡️ Sou o Mestre: configurar a mesa e gerar o convite</summary>
+        <div style="margin-top:0.75rem;">
       <form onsubmit="connectSupabaseRoom(event)" style="display:flex;flex-direction:column;gap:0.75rem;font-size:0.8rem;">
         <p style="margin:0;color:#94a3b8;">
           Cole a <strong>URL do Projeto</strong> e a <strong>Anon Public Key</strong> do seu Supabase e escolha o mesmo <strong>Código da Sala</strong> para todos os jogadores e o Mestre sincronizarem fichas, turnos e rolagens em tempo real.
@@ -1523,11 +1540,15 @@ alter table dbz_sheets enable row level security;
 create policy "public_rooms" on dbz_rooms for all using (true) with check (true);
 create policy "public_sheets" on dbz_sheets for all using (true) with check (true);</pre>
         </details>
-        <div class="flex justify-end gap-2">
+        <div class="flex flex-wrap justify-end gap-2">
+          <button type="button" onclick="copyInviteLink()" class="btn-sky">🔗 Copiar link de convite</button>
+          <button type="button" onclick="copyInviteCode()" class="btn-sky">Copiar código</button>
           <button type="button" onclick="disconnectSupabase()" class="btn-rose">Desconectar</button>
           <button type="submit" class="btn-emerald">Conectar & Sincronizar</button>
         </div>
       </form>
+        </div>
+      </details>
     </div>
   </div>
 
@@ -2784,36 +2805,189 @@ create policy "public_sheets" on dbz_sheets for all using (true) with check (tru
       };
     }
 
-    async function connectSupabaseRoom(e) {
-      if (e) e.preventDefault();
-      const url = document.getElementById('sb-input-url').value.trim();
-      const key = document.getElementById('sb-input-key').value.trim();
-      const roomCode = document.getElementById('sb-input-room').value.trim().toLowerCase();
-      const playerId = document.getElementById('sb-input-player').value.trim() || state.ownerId;
+    // Conecta à sala (usado pelo formulário do Mestre e pelo convite dos jogadores).
+    async function connectSupabaseWith(cfg, opts = {}) {
+      const url = String(cfg.url || '').trim();
+      const key = String(cfg.key || '').trim();
+      const roomCode = String(cfg.roomCode || '').trim().toLowerCase();
+      const playerId = String(cfg.playerId || sbConfig.playerId || state.ownerId || '').trim() || state.ownerId;
 
       if (!window.supabase) {
         showToast('Biblioteca Supabase não carregada. Verifique sua conexão.', 'danger');
-        return;
+        return false;
+      }
+      if (!/^https?:\/\//i.test(url) || !key || !roomCode) {
+        showToast('Dados de conexão incompletos. Confira URL, chave e código da sala.', 'danger');
+        return false;
+      }
+
+      let client;
+      try {
+        client = window.supabase.createClient(url, key);
+        const { error } = await client.from('dbz_rooms').select('room_code').limit(1);
+        if (error) throw error;
+      } catch (err) {
+        console.error(err);
+        showToast('Não consegui acessar a mesa. Confira a internet, se o convite está correto e se o Mestre executou o SQL das tabelas.', 'danger');
+        return false;
       }
 
       try {
+        if (sbChannel && sbClient) { try { sbClient.removeChannel(sbChannel); } catch (e) {} }
+        sbChannel = null;
         sbConfig = { url, key, roomCode, playerId };
         localStorage.setItem(SB_CONFIG_KEY, JSON.stringify(sbConfig));
         localStorage.setItem('dbz_rpg_local_uid', playerId);
         state.ownerId = playerId;
 
-        sbClient = window.supabase.createClient(url, key);
+        sbClient = client;
         updateSupabaseBannerUI(true);
         closeSupabaseModal();
-        showToast(`Conectado à sala "${roomCode}" no Supabase!`);
+        if (!opts.silent) showToast(`Conectado à sala "${roomCode}"!`, 'success');
 
         await pullFromSupabase();
         await syncAllToSupabase();
         subscribeSupabaseRealtime();
+        return true;
       } catch (err) {
         console.error(err);
-        showToast('Erro ao conectar no Supabase. Confira URL, Key e SQL.', 'danger');
+        showToast('Erro ao sincronizar com a mesa. Tente novamente.', 'danger');
+        return false;
       }
+    }
+
+    async function connectSupabaseRoom(e) {
+      if (e) e.preventDefault();
+      await connectSupabaseWith({
+        url: document.getElementById('sb-input-url').value,
+        key: document.getElementById('sb-input-key').value,
+        roomCode: document.getElementById('sb-input-room').value,
+        playerId: document.getElementById('sb-input-player').value
+      });
+    }
+
+    // ---------- Convite por link ou código ----------
+    function encodeInvite(cfg) {
+      const json = JSON.stringify({ u: cfg.url, k: cfg.key, r: cfg.roomCode });
+      const b64 = btoa(unescape(encodeURIComponent(json)));
+      return 'DBZ1.' + b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeInvite(text) {
+      let raw = String(text || '').trim();
+      if (!raw) return null;
+      const fromLink = raw.match(/[#&?]convite=([^&\s]+)/);
+      if (fromLink) raw = decodeURIComponent(fromLink[1]);
+      raw = raw.replace(/^DBZ1\./, '');
+      try {
+        let b64 = raw.replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        const data = JSON.parse(decodeURIComponent(escape(atob(b64))));
+        if (!data || !/^https?:\/\//i.test(data.u || '') || !data.k || !data.r) return null;
+        return { url: String(data.u), key: String(data.k), roomCode: String(data.r).toLowerCase() };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // Usa o que está no formulário do Mestre; se estiver vazio, usa a sala já salva.
+    function getInviteConfig() {
+      const read = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+      const cfg = {
+        url: read('sb-input-url') || sbConfig.url || '',
+        key: read('sb-input-key') || sbConfig.key || '',
+        roomCode: (read('sb-input-room') || sbConfig.roomCode || '').toLowerCase()
+      };
+      if (!cfg.url || !cfg.key || !cfg.roomCode) {
+        showToast('Preencha URL, chave e código da sala (ou conecte-se à mesa) antes de gerar o convite.', 'warning');
+        return null;
+      }
+      return cfg;
+    }
+
+    async function copyTextToClipboard(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (e) { /* tenta o método antigo */ }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function copyInviteCode() {
+      const cfg = getInviteConfig();
+      if (!cfg) return;
+      const code = encodeInvite(cfg);
+      const ok = await copyTextToClipboard(code);
+      if (ok) showToast('Código de convite copiado! Os jogadores colam em "Entrar na mesa".', 'success');
+      else window.prompt('Copie o código de convite:', code);
+    }
+
+    async function copyInviteLink() {
+      const cfg = getInviteConfig();
+      if (!cfg) return;
+      const code = encodeInvite(cfg);
+      if (location.protocol === 'file:') {
+        const ok = await copyTextToClipboard(code);
+        showToast(ok
+          ? 'Esta ficha está aberta direto do computador, então o link não funcionaria para os outros. Copiei o CÓDIGO: peça para colarem em "Entrar na mesa". Para ter link, hospede o arquivo (GitHub Pages, Netlify...).'
+          : 'Abra o site hospedado (não o arquivo local) para gerar o link.', ok ? 'warning' : 'danger');
+        if (!ok) window.prompt('Copie o código de convite:', code);
+        return;
+      }
+      const link = location.origin + location.pathname + '#convite=' + code;
+      const ok = await copyTextToClipboard(link);
+      if (ok) showToast('Link de convite copiado! Quem abrir entra direto na mesa. Envie só para quem joga.', 'success');
+      else window.prompt('Copie o link de convite:', link);
+    }
+
+    async function joinWithInvite(inv) {
+      if (sbClient && sbConfig.roomCode === inv.roomCode && sbConfig.url === inv.url) {
+        showToast(`Você já está na sala "${inv.roomCode}".`, 'info');
+        return true;
+      }
+      if (sbConfig.roomCode && sbConfig.roomCode !== inv.roomCode &&
+          !confirm(`Você está na sala "${sbConfig.roomCode}". Trocar para "${inv.roomCode}"?`)) {
+        return false;
+      }
+      return connectSupabaseWith(inv);
+    }
+
+    async function joinFromInviteInput() {
+      const input = document.getElementById('sb-join-input');
+      const inv = decodeInvite(input ? input.value : '');
+      if (!inv) {
+        showToast('Convite inválido. Copie o link ou o código completo enviado pelo Mestre.', 'danger');
+        return;
+      }
+      const ok = await joinWithInvite(inv);
+      if (ok && input) input.value = '';
+    }
+
+    // Se a página foi aberta por um link de convite (#convite=...), entra sozinho.
+    async function autoJoinFromLocation() {
+      if (!/[#&]convite=/.test(location.hash)) return false;
+      const inv = decodeInvite(location.hash);
+      history.replaceState(null, '', location.pathname + location.search); // tira a chave da barra de endereço
+      if (!inv) {
+        showToast('Link de convite inválido. Peça um novo ao Mestre.', 'danger');
+        return true;
+      }
+      await joinWithInvite(inv);
+      return true;
     }
 
     function disconnectSupabase() {
@@ -5764,11 +5938,16 @@ create policy "public_sheets" on dbz_sheets for all using (true) with check (tru
     // Initialize everything cleanly on load
     window.addEventListener('DOMContentLoaded', () => {
       renderAll();
-      if (sbConfig.url && sbConfig.key && sbConfig.roomCode) {
-        sbClient = window.supabase.createClient(sbConfig.url, sbConfig.key);
-        updateSupabaseBannerUI(true);
-        pullFromSupabase().then(() => subscribeSupabaseRealtime());
-      }
+      const reconnectSaved = () => {
+        if (sbConfig.url && sbConfig.key && sbConfig.roomCode && window.supabase) {
+          sbClient = window.supabase.createClient(sbConfig.url, sbConfig.key);
+          updateSupabaseBannerUI(true);
+          pullFromSupabase().then(() => subscribeSupabaseRealtime());
+        }
+      };
+      autoJoinFromLocation()
+        .then(handled => { if (!handled) reconnectSaved(); })
+        .catch(err => { console.error(err); reconnectSaved(); });
     });
   </script>
 </body>

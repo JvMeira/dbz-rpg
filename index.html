@@ -259,20 +259,6 @@
       </div>
     </div>
 
-    <!-- GM PASSWORD PROMPT BAR -->
-    <div id="gm-auth-bar" class="hidden" style="background:#0e1525;border:1px solid #f59e0b;border-radius:0.85rem;padding:0.75rem 1rem;">
-      <form onsubmit="unlockGmScreen(event)" class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2" style="font-size:0.8rem;color:#fcd34d;font-weight:700;">
-          <span>🔐 Acesso Restrito ao Mestre: digite a senha para abrir o Escudo (Padrão: <code style="color:#fff;">1234</code>)</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <input id="gm-pin-input" type="password" placeholder="Senha do Mestre" style="width:150px;" />
-          <button type="submit" class="btn-orange">Desbloquear</button>
-          <button type="button" onclick="closeGmAuthBar()">Cancelar</button>
-        </div>
-      </form>
-    </div>
-
     <!-- GM SCREEN / ESCUDO DO MESTRE -->
     <section id="gm-screen-section" class="hidden" style="border-color:rgba(245,158,11,0.6);background:linear-gradient(180deg, rgba(245,158,11,0.08), #0e1525 110px);">
       <div class="flex flex-wrap items-center justify-between gap-2" style="border-bottom:1px solid #1e293b;padding-bottom:0.75rem;margin-bottom:0.85rem;">
@@ -284,7 +270,6 @@
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <button type="button" onclick="openNpcSheetModal('new')" class="btn-emerald" style="font-size:11px;padding:4px 9px;">➕ Criar Novo NPC</button>
-          <button type="button" onclick="promptChangeGmPin()" style="font-size:11px;padding:4px 8px;">🔑 Alterar Senha</button>
           <button type="button" onclick="lockGmScreen()" class="btn-rose" style="font-size:11px;">🔒 Bloquear & Ocultar</button>
         </div>
       </div>
@@ -516,7 +501,6 @@
           <div class="flex items-center gap-1.5 flex-wrap">
             <button type="button" id="bestiary-filter-all" onclick="setBestiaryFilter('all')" class="btn-orange">Todos</button>
             <button type="button" id="bestiary-filter-aliados" onclick="setBestiaryFilter('aliados')">🤝 Aliados & Mestres</button>
-            <button type="button" id="bestiary-filter-classico" onclick="setBestiaryFilter('classico')">🥋 Clássico</button>
             <button type="button" id="bestiary-filter-saiyajin" onclick="setBestiaryFilter('saiyajin')">🐒 Saga Saiyajin</button>
             <button type="button" id="bestiary-filter-freeza" onclick="setBestiaryFilter('freeza')">🛸 Saga Freeza</button>
             <button type="button" id="bestiary-filter-cell" onclick="setBestiaryFilter('cell')">🧬 Androides / Cell</button>
@@ -1339,7 +1323,6 @@
             <label style="display:block;font-size:10px;text-transform:uppercase;color:#94a3b8;margin-bottom:2px;">Categoria / Saga</label>
             <select id="npc-field-saga" style="width:100%;">
               <option value="aliados">🤝 Aliados & Mestres</option>
-              <option value="classico">🥋 Dragon Ball Clássico</option>
               <option value="saiyajin">🐒 Saga Saiyajin</option>
               <option value="freeza">🛸 Saga Freeza</option>
               <option value="cell">🧬 Androides / Cell</option>
@@ -1606,7 +1589,6 @@ do $$ begin alter publication supabase_realtime add table dbz_sheets; exception 
 
     const SAGA_LABELS = {
       aliados: 'Aliados & Mestres',
-      classico: 'Dragon Ball Clássico',
       saiyajin: 'Saga Saiyajin',
       freeza: 'Saga Freeza',
       cell: 'Androides / Cell',
@@ -1751,8 +1733,38 @@ do $$ begin alter publication supabase_realtime add table dbz_sheets; exception 
       ['livre', 'Outro / livre']
     ];
 
+    function extraBestiary() {
+      return [
+        { id: 'garlic_jr', saga: 'saiyajin', name: 'Garlic Jr.', title: 'Senhor da Zona Morta (Filme)', pdl: 9000, hp: 105, maxHp: 105, pk: 90, attrsObj: { FOR: 6, VEL: 5, AGI: 5, RES: 7, ESP: 7, CON: 6, PER: 5, VON: 7 }, skills: 'Zona Morta (suga alvos: teste de VON), Forma Gigante, imortalidade.' },
+        { id: 'dr_willow', saga: 'saiyajin', name: 'Dr. Willow (Wheelo)', title: 'Cérebro em Corpo Mecânico (Filme)', pdl: 13000, hp: 130, maxHp: 130, pk: 100, attrsObj: { FOR: 8, VEL: 5, AGI: 4, RES: 8, ESP: 8, CON: 6, PER: 6, VON: 7 }, skills: 'Photon Strike (5d10 + ESP), Planet Geyser (área).' },
+        { id: 'cui', saga: 'freeza', name: 'Cui', title: 'Rival de Vegeta', pdl: 18000, hp: 100, maxHp: 100, pk: 80, attrsObj: { FOR: 6, VEL: 7, AGI: 6, RES: 6, ESP: 6, CON: 5, PER: 5, VON: 4 }, skills: 'Rajada Dupla (4d10 + ESP).' },
+        { id: 'appule', saga: 'freeza', name: 'Appule', title: 'Soldado de Freeza', pdl: 1500, hp: 48, maxHp: 48, pk: 30, attrsObj: { FOR: 3, VEL: 4, AGI: 4, RES: 4, ESP: 3, CON: 3, PER: 4, VON: 3 }, skills: 'Canhão de Braço (3d8 + ESP).' },
+        { id: 'zarbon_base', saga: 'freeza', name: 'Zarbon (Forma Elegante)', title: 'General de Freeza', pdl: 23000, hp: 110, maxHp: 110, pk: 90, attrsObj: { FOR: 7, VEL: 7, AGI: 7, RES: 7, ESP: 7, CON: 7, PER: 6, VON: 6 }, skills: 'Elegant Blaster (4d10 + ESP).' },
+        { id: 'rei_cold', saga: 'freeza', name: 'Rei Cold', title: 'Patriarca do Império', pdl: 14000000, hp: 320, maxHp: 320, pk: 250, attrsObj: { FOR: 12, VEL: 11, AGI: 10, RES: 12, ESP: 12, CON: 10, PER: 9, VON: 10 }, skills: 'Death Beam (6d10 + ESP), Barreira Imperial.' },
+        { id: 'androide_14', saga: 'cell', name: 'Androide 14', title: 'Gigante Silencioso (Filme)', pdl: 23000000, hp: 300, maxHp: 300, pk: 999, attrsObj: { FOR: 13, VEL: 9, AGI: 8, RES: 13, ESP: 10, CON: 8, PER: 8, VON: 9 }, skills: 'Esmagamento (7d10 + FOR), Energia Infinita.' },
+        { id: 'androide_15', saga: 'cell', name: 'Androide 15', title: 'Pequeno Pistoleiro (Filme)', pdl: 22000000, hp: 270, maxHp: 270, pk: 999, attrsObj: { FOR: 10, VEL: 11, AGI: 12, RES: 10, ESP: 11, CON: 10, PER: 9, VON: 9 }, skills: 'S.S. Deadly Bomber (6d10 + ESP), Energia Infinita.' },
+        { id: 'babidi', saga: 'boo', name: 'Babidi', title: 'Mago Manipulador', pdl: 300, hp: 40, maxHp: 40, pk: 200, attrsObj: { FOR: 1, VEL: 2, AGI: 2, RES: 2, ESP: 9, CON: 10, PER: 8, VON: 9 }, skills: 'Controle Majin (teste de VON), Barreira Mágica, Paparapa.' },
+        { id: 'boo_maligno', saga: 'boo', name: 'Majin Boo (Maligno Magro)', title: 'O Lado Sombrio', pdl: 130000000, hp: 440, maxHp: 440, pk: 400, attrsObj: { FOR: 14, VEL: 15, AGI: 14, RES: 14, ESP: 14, CON: 12, PER: 10, VON: 12 }, skills: 'Raio Transformador, Explosão (8d10 + ESP), Regeneração.' },
+        { id: 'boo_gotenks', saga: 'boo', name: 'Super Boo (Gotenks Absorvido)', title: 'Buutenks', pdl: 220000000, hp: 500, maxHp: 500, pk: 460, attrsObj: { FOR: 16, VEL: 16, AGI: 15, RES: 16, ESP: 16, CON: 14, PER: 12, VON: 13 }, skills: 'Super Ghost Kamikaze (10d10 + ESP), Regeneração.' },
+        { id: 'boo_gohan', saga: 'boo', name: 'Super Boo (Gohan Absorvido)', title: 'Buuhan', pdl: 260000000, hp: 540, maxHp: 540, pk: 500, attrsObj: { FOR: 17, VEL: 16, AGI: 16, RES: 17, ESP: 17, CON: 15, PER: 13, VON: 14 }, skills: 'Super Kamehameha (11d10 + ESP), Regeneração.' },
+        { id: 'bio_broly', saga: 'boo', name: 'Bio-Broly', title: 'Clone Deformado (Filme)', pdl: 60000000, hp: 380, maxHp: 380, pk: 250, attrsObj: { FOR: 15, VEL: 10, AGI: 8, RES: 15, ESP: 12, CON: 6, PER: 6, VON: 8 }, skills: 'Golpe Brutal (8d10 + FOR), fraqueza à água do mar.' }
+      ];
+    }
+
+    const BESTIARY_VERSION = 2;
+
+    // Remove a saga clássica e, em listas antigas, acrescenta os novos NPCs.
+    function upgradeBestiary(list, version) {
+      const out = list.filter(n => n && n.saga !== 'classico');
+      if (version !== BESTIARY_VERSION) {
+        out.push(...extraBestiary().filter(n => !out.some(o => o.id === n.id)));
+      }
+      return out;
+    }
+
     function createDefaultBestiary() {
       return [
+        ...extraBestiary(),
         // =====================================================================
         // ALIADOS & MESTRES (DRAGON BALL Z COMPLETO)
         // =====================================================================
@@ -2003,34 +2015,6 @@ do $$ begin alter publication supabase_realtime add table dbz_sheets; exception 
           attrsObj: { FOR: 12, VEL: 15, AGI: 15, RES: 12, ESP: 15, CON: 15, PER: 14, VON: 14 },
           skills: 'Movimento autônomo perfeito, manipulação temporal (3 min), ondas energéticas divinas.',
           affinityBonus: 'Nv.50: Desbloqueia Estilo Divino dos Anjos • Nv.80: Treino Divino Acelerado'
-        },
-
-        // =====================================================================
-        // DRAGON BALL CLÁSSICO (PRELÚDIO Z)
-        // =====================================================================
-        {
-          id: 'tao', saga: 'classico', sagaLabel: 'Dragon Ball Clássico',
-          name: 'Tao Pai Pai', title: 'Assassino de Aluguel',
-          pdl: 125, hp: 42, maxHp: 42, pk: 25,
-          attrsObj: { FOR: 4, VEL: 4, AGI: 4, RES: 3, ESP: 3, CON: 3, PER: 4, VON: 4 },
-          skills: 'Dodonpa (raio concentrado 3d8 + ESP), Arremesso de Coluna, Golpe de Língua letal.',
-          affinityBonus: ''
-        },
-        {
-          id: 'piccolo_daimao', saga: 'classico', sagaLabel: 'Dragon Ball Clássico',
-          name: 'Rei Demônio Piccolo', title: 'Terror do Mundo',
-          pdl: 260, hp: 65, maxHp: 65, pk: 45,
-          attrsObj: { FOR: 5, VEL: 4, AGI: 4, RES: 5, ESP: 6, CON: 4, PER: 4, VON: 5 },
-          skills: 'Explosão Demoníaca (4d10 + ESP), geração de crias demoníacas, Rajada de Ki.',
-          affinityBonus: ''
-        },
-        {
-          id: 'piccolo_jr', saga: 'classico', sagaLabel: 'Dragon Ball Clássico',
-          name: 'Piccolo Jr. (23º Torneio)', title: 'Herdeiro Demoníaco',
-          pdl: 408, hp: 75, maxHp: 75, pk: 55,
-          attrsObj: { FOR: 5, VEL: 5, AGI: 5, RES: 5, ESP: 6, CON: 5, PER: 4, VON: 5 },
-          skills: 'Bakuretsumaha (onda explosiva 4d10 + ESP), crescimento gigantesco, rajadas múltiplas.',
-          affinityBonus: ''
         },
 
         // =====================================================================
@@ -2562,7 +2546,6 @@ do $$ begin alter publication supabase_realtime add table dbz_sheets; exception 
     const STORAGE_KEY = 'dbz_rpg_sheet_v7';
     const PARTY_STORAGE_KEY = 'dbz_rpg_party_v7';
     const BESTIARY_STORAGE_KEY = 'dbz_rpg_bestiary_v7';
-    const GM_PIN_STORAGE_KEY = 'dbz_rpg_gm_pin_v1';
     const SB_CONFIG_KEY = 'dbz_rpg_supabase_cfg_v1';
 
     function generateClientId() {
@@ -2606,7 +2589,11 @@ do $$ begin alter publication supabase_realtime add table dbz_sheets; exception 
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            return parsed.map(normalizeNpcEntry);
+            const version = Number(localStorage.getItem('dbz_rpg_bestiary_ver'));
+            const list = upgradeBestiary(parsed, version).map(normalizeNpcEntry);
+            localStorage.setItem(BESTIARY_STORAGE_KEY, JSON.stringify(list));
+            localStorage.setItem('dbz_rpg_bestiary_ver', BESTIARY_VERSION);
+            return list;
           }
         }
       } catch (e) {}
@@ -2618,6 +2605,7 @@ do $$ begin alter publication supabase_realtime add table dbz_sheets; exception 
     function saveBestiaryData(skipCloud = false) {
       try {
         localStorage.setItem(BESTIARY_STORAGE_KEY, JSON.stringify(bestiaryList));
+        localStorage.setItem('dbz_rpg_bestiary_ver', BESTIARY_VERSION);
         populateAffinityPresetDropdown();
         if (!skipCloud && sbClient && sbConfig.roomCode) {
           clearTimeout(sbSyncTimer);
@@ -2716,6 +2704,20 @@ do $$ begin alter publication supabase_realtime add table dbz_sheets; exception 
     let sbChannel = null;
     let sbConfig = loadSupabaseConfig();
     let sbSyncTimer = null;
+    let roomGmId = '';        // ID de quem criou a mesa
+    let gmAutoOpened = false;
+
+    // Abre o Escudo sozinho para o criador da mesa.
+    function checkGmAutoAccess() {
+      const isCreator = !!(sbClient && roomGmId && roomGmId === sbConfig.playerId);
+      if (isCreator && !gmAutoOpened) {
+        gmAutoOpened = true;
+        if (!gmUnlocked) openGmScreen();
+      } else if (!isCreator && (gmAutoOpened || (sbClient && gmUnlocked))) {
+        gmAutoOpened = false;
+        if (gmUnlocked) lockGmScreen();
+      }
+    }
 
     if (!localStorage.getItem('dbz_rpg_local_uid')) {
       localStorage.setItem('dbz_rpg_local_uid', state.ownerId);
@@ -2808,10 +2810,12 @@ do $$ begin alter publication supabase_realtime add table dbz_sheets; exception 
 
     function buildRoomPayload() {
       return {
+        gmId: roomGmId,
         combatRound: state.combatRound,
         gmEnvironment: state.gmEnvironment,
         gmEnemies: state.gmEnemies,
         bestiaryList: bestiaryList,
+        bestiaryVersion: BESTIARY_VERSION,
         dragonBalls: state.dragonBalls,
         combatRoster: state.combatRoster,
         activeTurnIndex: state.activeTurnIndex,
@@ -2881,6 +2885,7 @@ do $$ begin alter publication supabase_realtime add table dbz_sheets; exception 
         if (sbChannel && sbClient) { try { sbClient.removeChannel(sbChannel); } catch (e) {} }
         sbChannel = null;
         sbConfig = { url, key, roomCode, playerId };
+        roomGmId = '';
         localStorage.setItem(SB_CONFIG_KEY, JSON.stringify(sbConfig));
         localStorage.setItem('dbz_rpg_local_uid', playerId);
         state.ownerId = playerId;
@@ -2891,6 +2896,8 @@ do $$ begin alter publication supabase_realtime add table dbz_sheets; exception 
         if (!opts.silent) showToast(`Conectado à sala "${roomCode}"!`, 'success');
 
         await pullFromSupabase();
+        if (opts.isMaster && !roomGmId) roomGmId = playerId;
+        checkGmAutoAccess();
         await syncAllToSupabase();
         subscribeSupabaseRealtime();
         return true;
@@ -2908,7 +2915,7 @@ do $$ begin alter publication supabase_realtime add table dbz_sheets; exception 
         key: document.getElementById('sb-input-key').value,
         roomCode: document.getElementById('sb-input-room').value,
         playerId: document.getElementById('sb-input-player').value
-      });
+      }, { isMaster: true });
     }
 
     // ---------- Convite por link ou código ----------
@@ -3041,6 +3048,8 @@ do $$ begin alter publication supabase_realtime add table dbz_sheets; exception 
       }
       sbClient = null;
       sbChannel = null;
+      roomGmId = '';
+      checkGmAutoAccess();
       sbConfig.roomCode = '';
       localStorage.setItem(SB_CONFIG_KEY, JSON.stringify(sbConfig));
       updateSupabaseBannerUI(false);
@@ -3126,11 +3135,12 @@ do $$ begin alter publication supabase_realtime add table dbz_sheets; exception 
 
     function applyRemoteRoomState(remote) {
       if (!remote) return;
+      if (remote.gmId) roomGmId = String(remote.gmId);
       if (typeof remote.combatRound === 'number') state.combatRound = remote.combatRound;
       if (remote.gmEnvironment) state.gmEnvironment = remote.gmEnvironment;
       if (Array.isArray(remote.gmEnemies)) state.gmEnemies = remote.gmEnemies.map(normalizeNpcEntry);
       if (Array.isArray(remote.bestiaryList) && remote.bestiaryList.length > 0) {
-        bestiaryList = remote.bestiaryList.map(normalizeNpcEntry);
+        bestiaryList = upgradeBestiary(remote.bestiaryList, remote.bestiaryVersion).map(normalizeNpcEntry);
         saveBestiaryData(true);
       }
       if (remote.dragonBalls) state.dragonBalls = normalizeDragonBalls(remote.dragonBalls);
@@ -3146,6 +3156,7 @@ do $$ begin alter publication supabase_realtime add table dbz_sheets; exception 
       renderBestiary();
       renderDragonBallsAll();
       renderRollHistory();
+      checkGmAutoAccess();
     }
 
     function subscribeSupabaseRealtime() {
@@ -3203,45 +3214,26 @@ do $$ begin alter publication supabase_realtime add table dbz_sheets; exception 
     // =========================================================================
     // 4. GM SCREEN, NPC SHEET EDITOR MODAL, TURN ROSTER & BESTIARY
     // =========================================================================
-    function getGmPin() {
-      return localStorage.getItem(GM_PIN_STORAGE_KEY) || '1234';
-    }
-
     function handleGmButtonClick() {
-      if (gmUnlocked) {
-        lockGmScreen();
-      } else {
-        const bar = document.getElementById('gm-auth-bar');
-        bar.classList.toggle('hidden');
-        if (!bar.classList.contains('hidden')) {
-          document.getElementById('gm-pin-input').focus();
-        }
+      if (gmUnlocked) return lockGmScreen();
+      if (sbConfig.roomCode && !(sbClient && roomGmId === sbConfig.playerId)) {
+        showToast('Somente quem criou a mesa pode abrir o Escudo.', 'warning');
+        return;
       }
+      openGmScreen();
     }
 
-    function closeGmAuthBar() {
-      document.getElementById('gm-auth-bar').classList.add('hidden');
-      document.getElementById('gm-pin-input').value = '';
-    }
-
-    function unlockGmScreen(e) {
-      if (e) e.preventDefault();
-      const typed = document.getElementById('gm-pin-input').value.trim();
-      if (typed === getGmPin()) {
-        gmUnlocked = true;
-        closeGmAuthBar();
-        document.getElementById('gm-screen-section').classList.remove('hidden');
-        const btn = document.getElementById('gm-toggle-btn');
-        btn.textContent = '👑 Escudo Aberto';
-        btn.className = 'btn-orange';
-        renderOwnershipBadge();
-        renderGmScreen();
-        renderBestiary();
-        renderFightingStylesCatalog();
-        showToast('Escudo do Mestre desbloqueado! Você pode visualizar e editar todas as fichas de NPCs.');
-      } else {
-        showToast('Senha do Mestre incorreta! (Senha padrão: 1234)', 'danger');
-      }
+    function openGmScreen() {
+      gmUnlocked = true;
+      document.getElementById('gm-screen-section').classList.remove('hidden');
+      const btn = document.getElementById('gm-toggle-btn');
+      btn.textContent = '👑 Escudo Aberto';
+      btn.className = 'btn-orange';
+      renderOwnershipBadge();
+      renderGmScreen();
+      renderBestiary();
+      renderFightingStylesCatalog();
+      showToast('Escudo do Mestre aberto! Você pode visualizar e editar todas as fichas de NPCs.');
     }
 
     function lockGmScreen() {
@@ -3253,16 +3245,6 @@ do $$ begin alter publication supabase_realtime add table dbz_sheets; exception 
       renderOwnershipBadge();
       renderFightingStylesCatalog();
       showToast('Escudo do Mestre ocultado e bloqueado.');
-    }
-
-    function promptChangeGmPin() {
-      const novo = window.prompt('Digite a nova senha numérica/texto para o Escudo do Mestre:', getGmPin());
-      if (novo && novo.trim().length >= 3) {
-        localStorage.setItem(GM_PIN_STORAGE_KEY, novo.trim());
-        showToast('Nova senha do Mestre salva com sucesso!');
-      } else if (novo !== null) {
-        showToast('A senha precisa ter pelo menos 3 caracteres.', 'warning');
-      }
     }
 
     function switchGmTab(tab) {
@@ -3689,7 +3671,7 @@ do $$ begin alter publication supabase_realtime add table dbz_sheets; exception 
     // Bestiary Rendering & Spawning
     function setBestiaryFilter(filter) {
       bestiaryFilter = filter;
-      ['all', 'aliados', 'classico', 'saiyajin', 'freeza', 'cell', 'boo', 'super'].forEach(f => {
+      ['all', 'aliados', 'saiyajin', 'freeza', 'cell', 'boo', 'super'].forEach(f => {
         const btn = document.getElementById(`bestiary-filter-${f}`);
         if (btn) btn.className = f === filter ? 'btn-orange' : '';
       });
